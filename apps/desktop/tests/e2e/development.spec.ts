@@ -29,7 +29,7 @@ test('development desktop loads the local Vite renderer and connects to the back
     })
     const page = await app.firstWindow()
     await expect(page).toHaveURL(url)
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     expect(await page.evaluate(() => window.frade.runtime.getHealth())).toMatchObject({
       state: 'ready',
     })

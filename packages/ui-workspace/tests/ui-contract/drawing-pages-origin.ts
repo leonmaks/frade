@@ -241,8 +241,23 @@ const refusalFiles = [
 ]
 const variantBThemeSource = '485aa6007ac0a55425b214c3f4b89e92e9c199248a4e2fcbcb8058be149a131e'
 function recoverThemeSourceBeforeVariantB(file: string, bytes: Buffer, adoptedSha256: string): Buffer {
-  if (file !== refusalFiles[1] || sha(bytes) !== variantBThemeSource) return bytes
+  if (file !== refusalFiles[1]) return bytes
   let source = bytes.toString()
+  const digest = sha(bytes)
+  if (digest === '5ec0f366afdadf3f2a345d6a530f1b595c5d0df1dae927ab3fa582ed843692ad') {
+    const selector = `.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')`
+    // The existing status-bar backend assertion remains separate from the theme notice.
+    const expected = variantBThemeSource
+    const occurrences = source.split(selector).length - 1
+    // One scoped assertion already existed before the three readiness repairs.
+    demand(occurrences === 4, 'ADOPTED_SOURCE_HASH:' + file)
+    let available = 0
+    source = source.replaceAll(selector, (match) => {
+      available += 1
+      return available === 1 ? match : ".getByRole('status')).toHaveText('Backend: ready')"
+    })
+    demand(sha(Buffer.from(source)) === expected, 'REFUSAL_ORIGIN_PREDECESSOR')
+  } else if (digest !== variantBThemeSource) return bytes
   for (const [current, previous, count] of [
     ['atlas.systems.orders', 'ecogroup.berezka.systems.berezka', 9],
     ['Портал заказов', 'Маркетплейс', 3],

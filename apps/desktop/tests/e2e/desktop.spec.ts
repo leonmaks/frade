@@ -14,7 +14,7 @@ test('built desktop: isolation, document lifecycle, real backend recovery and sh
     const page = await app.firstWindow()
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     const isolation = await page.evaluate(() => ({
       node: typeof (window as any).require,
       process: typeof (window as any).process,

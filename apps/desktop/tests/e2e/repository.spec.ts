@@ -23,7 +23,7 @@ for (const format of ['native-v1', 'native-v2'] as const) {
     const app = await electron.launch({ args: [resolve('out/main/index.cjs')] })
     try {
       const page = await app.firstWindow()
-      await expect(page.getByRole('status')).toHaveText('Backend: ready')
+      await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
       await app.evaluate(({ dialog }, path) => {
         dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] })
       }, root)

@@ -54,7 +54,7 @@ test('WB-006/007 synthetic KA A+B and native: same IDs, active-card save, Save A
   })
   try {
     const page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await selectFolders(app, [a.dataRoot, a.metadataRoot, b.dataRoot, b.metadataRoot, native])
     await page.getByRole('button', { name: 'Открыть KA', exact: true }).click()
     await expect(page.locator('.status-message')).toContainText('138 объектов')
@@ -187,7 +187,7 @@ test('KM-006 synthetic KA metadata relocation, dirty cancel, incompatible/missin
   let app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
   try {
     const page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await selectFolders(app, [a.dataRoot, a.metadataRoot, b.dataRoot, b.metadataRoot])
     await page.getByRole('button', { name: 'Открыть KA', exact: true }).click()
     await expect(page.locator('.status-message')).toContainText('138 объектов')

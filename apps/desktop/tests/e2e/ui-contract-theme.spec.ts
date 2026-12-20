@@ -1498,7 +1498,7 @@ for (const format of ['frade', 'drawio'] as const) {
           }),
         )
         await page.setViewportSize({ width: 1600, height: 900 })
-        await expect(page.getByRole('status')).toHaveText('Backend: ready')
+        await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
         await app.evaluate(
           ({ dialog }, paths) => {
             let index = 0
@@ -2037,7 +2037,7 @@ for (const format of ['frade', 'drawio'] as const) {
         const roPage = await app.firstWindow()
         activePage = roPage
         await roPage.setViewportSize({ width: 1600, height: 900 })
-        await expect(roPage.getByRole('status')).toHaveText('Backend: ready')
+        await expect(roPage.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
         await expect(roPage.locator('.tree-row').filter({ hasText: 'data' }).first()).toBeVisible({
           timeout: 30000,
         })
@@ -2234,7 +2234,7 @@ test('P01 actual root rename retains repository identities and searchable cards 
   let page: Page | undefined
   try {
     page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0
