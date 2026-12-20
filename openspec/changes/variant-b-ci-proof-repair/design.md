@@ -2,7 +2,7 @@
 
 ## Owner and approval
 
-Change `variant-b-ci-proof-repair`, branch `codex/variant-b-ci-repair`, worktree `E:/dev/codex/frade/.worktrees/variant-b-ci-repair`, base `208e7e51498255c7d3a7118f2de94aef7f14652d` from published main. The second destination starts at `5926465a99e017c5d221cbd98d3908fb55b74313`. User decision `Да, PRE и POST gpt-6.1-sol / high` applies to this repair. Shared policy release `a6829c6d731b73a23dce8ada25f89d4aa2fb37a1a75e568314e956fa647b3da5`, policy SHA-256 `6c6cf78fccfc4dac9e53c859715850db127f897e7eb79aa94957134bd1c1ffeb`.
+Change `variant-b-ci-proof-repair`, branch `codex/variant-b-ci-repair`, worktree `E:/dev/codex/frade/.worktrees/variant-b-ci-repair`, base `208e7e51498255c7d3a7118f2de94aef7f14652d` from published main. The second destination starts at `5926465a99e017c5d221cbd98d3908fb55b74313`. Publish to Git remote `origin` at `github.com:leonmaks/frade.git` using exact refs `refs/heads/main` and `refs/heads/codex/frade-repo-core-universal-model`. For each destination verify the exact final SHA with `git ls-remote --heads origin`, then verify `foundation`, `draw-chromium-windows` and `ui-compliance` all succeeded for that individual SHA. User decision `Да, PRE и POST gpt-6.1-sol / high` applies to this repair. Shared policy release `a6829c6d731b73a23dce8ada25f89d4aa2fb37a1a75e568314e956fa647b3da5`, policy SHA-256 `6c6cf78fccfc4dac9e53c859715850db127f897e7eb79aa94957134bd1c1ffeb`.
 
 ## Actual failures
 

@@ -4,7 +4,7 @@
 
 - Branch `codex/variant-b-ci-repair`, worktree `E:/dev/codex/frade/.worktrees/variant-b-ci-repair`, Git common `E:/dev/codex/frade/.git`, original base `208e7e51498255c7d3a7118f2de94aef7f14652d`. Target branch checkpoint `5926465a99e017c5d221cbd98d3908fb55b74313`.
 - Both CI runs failed at Windows checkout, the frozen UI historical origin and the exact clean profile closure. The independent clean checkout reproduced the two closure failures and enumerated the exact inputs.
-- Plan and task authority in `openspec/changes/variant-b-ci-proof-repair`. Exact approved PRE and POST `gpt-6.1-sol / high`. Strict validation, PRE, repair, fresh exact profile and both remote results pending. No user checkout edits or push.
+- Plan and task authority in `openspec/changes/variant-b-ci-proof-repair`. Exact approved PRE and POST `gpt-6.1-sol / high`. Strict OpenSpec validation passed. PRE-01 returned FAIL on `f6329621d` for missing prior authority artifacts, complete destination refs and validation evidence. No source changes. The expanded packet and new evidence are prepared for fresh PRE. Repair, fresh exact profile and both remote results are pending. No user checkout edits or push.
 
 ## Variant B external-data isolation publication
 
