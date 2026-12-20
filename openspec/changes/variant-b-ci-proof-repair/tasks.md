@@ -11,6 +11,8 @@
 - [x] 2.2 Enable complete long-path checkout and compose the exact historical theme successor.
 - [x] 2.3 Add distinct exact clean generation and verify prior archive, pins, limits and tests.
 
+- [ ] 2.4 Revalidate the exact status selector repair with fresh PRE, deterministic two-status RED/GREEN and unchanged case assertions.
+
 ## 3. Fresh proof and release checks
 
 - [ ] 3.1 Run focused tests, static checks and OpenSpec verification.

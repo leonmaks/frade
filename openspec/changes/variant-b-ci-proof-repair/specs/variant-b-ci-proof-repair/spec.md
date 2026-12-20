@@ -37,3 +37,13 @@ The current clean runtime verifier SHALL require a unique pinned profile with ex
 
 - **WHEN** the same scoped repair reaches main and the Universal Model attestation branch
 - **THEN** all three unchanged CI jobs report success for those exact commits and the matching fresh source-bound runtime results are available
+
+
+### Requirement: Backend readiness targets the status bar
+
+Desktop consumer tests SHALL assert the unchanged exact backend-ready status within the application's status bar when another live status is visible.
+
+#### Scenario: Window restoration shows two accessible status nodes
+
+- **WHEN** a transient theme notice and the backend status are present together
+- **THEN** the test requires the unique backend status to display `Backend: ready` and retains every subsequent interaction and assertion
