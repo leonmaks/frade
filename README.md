@@ -1,6 +1,6 @@
 # Frade
 
-Frade is a configurable architecture IDE. The desktop KA Workbench opens existing sberea YAML repositories and edits architecture cards through metadata-driven forms. It includes multi-root workspaces, native v1/v2 adapters, isolated Utility backend sessions and the standalone `@frade/draw` editor. See the [KA Workbench guide](docs/ka-workbench/README.md) for opening the supplied KA and the [acceptance evidence](docs/ka-workbench/acceptance.md) for verification. The separate Repository Core change retains its own outstanding scope.
+Frade is a configurable architecture IDE. The desktop KA Workbench opens existing sberea YAML repositories and edits architecture cards through metadata-driven forms. It includes multi-root workspaces, native v1/v2 adapters, isolated Utility backend sessions and the standalone `@frade/draw` editor. The [KA Workbench guide](docs/ka-workbench/README.md) explains how to open a repository or generate a synthetic example. The [historical acceptance report](docs/ka-workbench/acceptance.md) records the original pilot. The separate Repository Core change retains its own outstanding scope.
 
 The authoritative product and architecture input is [FRADE IMPLEMENTATION MASTER PROMPT v2.md](./FRADE%20IMPLEMENTATION%20MASTER%20PROMPT%20v2.md). The completed foundation plan is under `openspec/changes/archive/2026-09-23-frade-monorepo-foundation/`, with its specifications in `openspec/specs/`.
 

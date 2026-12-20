@@ -4,7 +4,7 @@ import { createKaFixture } from '../../../scripts/ka-fixtures.mjs'
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
-describe('KA isolated real-data baseline', () => {
+describe('KA first-party integration fixture', () => {
   it('loads every record through Core-shaped pages, metadata and derived graph without changing source bytes', async () => {
     const fixture = await createKaFixture()
     try {

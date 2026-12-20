@@ -435,8 +435,8 @@ test('P01 parked required frame acknowledges while dirty KA stays active and res
       disk = await readFile(f.file, 'utf8')
     await f.page
       .getByLabel('Поиск объектов', { exact: true })
-      .fill('ecogroup.berezka.systems.berezka')
-    await f.page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').dblclick()
+      .fill('atlas.systems.orders')
+    await f.page.locator('[data-object-id="atlas.systems.orders"]').dblclick()
     const description = f.page.locator('.field[data-field-path="description"] textarea')
     await description.fill('P01 unsaved KA ownership')
     await expect(f.page.locator('iframe')).toBeHidden()
@@ -564,8 +564,8 @@ test('P01 real frame chord, Settings, System media and preview window-close pres
     await expect(f.page.locator('.frade-theme-commit-barrier')).toBeHidden()
     await f.page
       .getByLabel('Поиск объектов', { exact: true })
-      .fill('ecogroup.berezka.systems.berezka')
-    await f.page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').dblclick()
+      .fill('atlas.systems.orders')
+    await f.page.locator('[data-object-id="atlas.systems.orders"]').dblclick()
     const description = f.page.locator('.field[data-field-path="description"] textarea')
     await description.fill('P01 window-close dirty KA')
     await f.page.keyboard.press('Control+k')
@@ -755,8 +755,8 @@ for (const mode of ['light', 'dark', 'high-contrast'] as const)
           await capture(f.page, kind + '-diagram', kind === 'frame' ? 'frame' : 'root')
           await f.page
             .getByLabel('Поиск объектов', { exact: true })
-            .fill('ecogroup.berezka.systems.berezka')
-          await f.page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').dblclick()
+            .fill('atlas.systems.orders')
+          await f.page.locator('[data-object-id="atlas.systems.orders"]').dblclick()
           const description = f.page.locator('.field[data-field-path="description"] textarea')
           await description.fill('P01 matrix retained dirty draft')
           await capture(f.page, 'dirty-ka')
@@ -2271,7 +2271,7 @@ test('P01 actual root rename retains repository identities and searchable cards 
       JSON.stringify({ ids, after }, null, 2),
     )
     expect(after.map((n) => n.id)).toEqual(ids)
-    const id = 'ecogroup.berezka.systems.berezka'
+    const id = 'atlas.systems.orders'
     await page.getByLabel('Поиск объектов', { exact: true }).fill(id)
     const card = page.locator(
       '[role=treeitem][data-repository-id="' + ids[0] + '"][data-object-id="' + id + '"]',
@@ -2317,10 +2317,10 @@ test('P01 actual restored readonly frame refuses navigator drop after exact pres
       (await page.locator('html').getAttribute('data-frade-revision')) as string,
     )
     await expect(page.locator('.frade-theme-commit-barrier')).toBeHidden()
-    await page.getByLabel('Поиск объектов', { exact: true }).fill('Маркетплейс')
+    await page.getByLabel('Поиск объектов', { exact: true }).fill('Портал заказов')
     const source = page
         .locator('[role=treeitem][data-object-id]')
-        .filter({ hasText: 'Маркетплейс' })
+        .filter({ hasText: 'Портал заказов' })
         .first(),
       canvas = frame.contentFrame().locator('.geDiagramContainer'),
       from = await source.boundingBox(),
@@ -2334,7 +2334,7 @@ test('P01 actual restored readonly frame refuses navigator drop after exact pres
     await page.mouse.up()
     await expect(page.locator('.dirty-dot')).toHaveCount(0)
     expect(await readFile(f.file, 'utf8')).toBe(saved)
-    await expect(canvas.getByText('Маркетплейс', { exact: true })).toHaveCount(0)
+    await expect(canvas.getByText('Портал заказов', { exact: true })).toHaveCount(0)
     await page.screenshot({ path: info.outputPath('readonly-restored-drop.png') })
   } finally {
     await finishDiagramFixture(app)
@@ -3569,8 +3569,8 @@ async function fuiMove(f: FuiFixture, kind: FuiKind) {
   return { before, moved: after.geometry }
 }
 async function fuiDirtyObject(f: FuiFixture, text: string) {
-  await f.page.getByLabel('Поиск объектов', { exact: true }).fill('ecogroup.berezka.systems.berezka')
-  await f.page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').dblclick()
+  await f.page.getByLabel('Поиск объектов', { exact: true }).fill('atlas.systems.orders')
+  await f.page.locator('[data-object-id="atlas.systems.orders"]').dblclick()
   const editor = f.page.locator('.field[data-field-path="description"] textarea')
   await editor.fill(text)
   await editor.evaluate((node) => { (window as any).__fuiDirtyEditor = node })

@@ -110,8 +110,8 @@ test('native drawing retains authored node identity and content while an object 
     await expect(page.locator('.dirty-dot')).toHaveCount(1)
     await page
       .getByLabel('Поиск объектов', { exact: true })
-      .fill('ecogroup.berezka.systems.berezka')
-    await page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').dblclick()
+      .fill('atlas.systems.orders')
+    await page.locator('[data-object-id="atlas.systems.orders"]').dblclick()
     await page
       .locator('.field[data-field-path="description"] textarea')
       .fill('Park regression unsaved')

@@ -1,3 +1,11 @@
+# Frade branch status
+
+## Variant B external-data isolation publication
+
+- This commit publishes only the completed isolation change and its archive. Source checkpoint 7b97935bd860f2e414c7250f5e7ec5850b2f0b0b, first-party implementation baseline 341a58f447b124c848c3dd5b10925a72d3c77eac, remote base 307ae004eb1e6293b60505ef82498f268cf2cd63.
+- The 23 archive files, main spec and reviewed KA and Desktop changes were copied byte-for-byte from the source checkpoint. The scoped PRE, POST, architecture gate, 8 adapter checks and 26 selected Desktop cases belong to the unchanged reviewed inputs. All 12 tasks are closed.
+- [Archive](../../openspec/changes/archive/2026-12-20-frade-external-data-isolation/tasks.md) and [original-owner adoption](../../openspec/changes/archive/2026-12-20-frade-external-data-isolation/evidence/OWNER-ADOPTION.md). Unrelated local commits and working files are outside this publication. The detached publication commit leaves the local branch and worktree intact.
+
 # Frade Draw multipage — archived; publication repair in progress
 
 <!-- PUBLICATION-CURRENT-START -->

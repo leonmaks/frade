@@ -67,11 +67,11 @@ test('KA rejects swapped folders before persistence and repairs a restored metad
     expect(repaired.roots[0].metadataSets[0].folderPath).toBe(fixture.metadataRoot)
     await restored
       .getByLabel('Поиск объектов', { exact: true })
-      .fill('ecogroup.berezka.systems.berezka')
+      .fill('atlas.systems.orders')
     await restored
-      .locator('[role=treeitem][data-object-id="ecogroup.berezka.systems.berezka"]')
+      .locator('[role=treeitem][data-object-id="atlas.systems.orders"]')
       .click()
-    await expect(restored.locator('.object-id')).toHaveText('ecogroup.berezka.systems.berezka')
+    await expect(restored.locator('.object-id')).toHaveText('atlas.systems.orders')
   } finally {
     await app.close().catch(() => {})
   }

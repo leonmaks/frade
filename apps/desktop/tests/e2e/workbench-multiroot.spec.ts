@@ -24,7 +24,7 @@ async function command(page: Page, name: string) {
   await page.getByLabel('Найти команду').fill(name)
   await page.locator('.command-palette').getByRole('button', { name, exact: true }).click()
 }
-const objectId = 'ecogroup.berezka.systems.berezka'
+const objectId = 'atlas.systems.orders'
 async function card(page: Page, repositoryId: string, id = objectId) {
   await page.getByLabel('Поиск объектов', { exact: true }).fill(id)
   await page
@@ -42,7 +42,7 @@ async function settings(page: Page, id: string) {
 }
 
 // eslint-disable-next-line no-empty-pattern
-test('WB-006/007 real KA A+B and native: same IDs, active-card save, Save All, workspace paths and dirty Remove/Cancel', async ({}, info) => {
+test('WB-006/007 synthetic KA A+B and native: same IDs, active-card save, Save All, workspace paths and dirty Remove/Cancel', async ({}, info) => {
   test.setTimeout(120000)
   const a = await createKaFixture(),
     b = await createKaFixture(),
@@ -93,7 +93,7 @@ test('WB-006/007 real KA A+B and native: same IDs, active-card save, Save All, w
     )
     await card(page, A)
     await description(page).fill('A mixed Save All')
-    await card(page, A, 'ecogroup.berezka.systems.berezka.catalog')
+    await card(page, A, 'atlas.systems.orders.catalog')
     await description(page).fill('Second A object in the same file')
     await card(page, B)
     await description(page).fill('B conflicting Save All draft')
@@ -177,7 +177,7 @@ test('WB-006/007 real KA A+B and native: same IDs, active-card save, Save All, w
 })
 
 // eslint-disable-next-line no-empty-pattern
-test('KM-006 real KA metadata relocation, dirty cancel, incompatible/missing candidates, preview cancellation and restart', async ({}, info) => {
+test('KM-006 synthetic KA metadata relocation, dirty cancel, incompatible/missing candidates, preview cancellation and restart', async ({}, info) => {
   test.setTimeout(120000)
   const a = await createKaFixture(),
     b = await createKaFixture(),
@@ -228,7 +228,7 @@ test('KM-006 real KA metadata relocation, dirty cancel, incompatible/missing can
     const modelText = await readFile(modelFile, 'utf8')
     await writeFile(
       modelFile,
-      modelText.replace('title: &entity_title Системы', 'title: &entity_title Системы модели A'),
+      modelText.replace('title: Системы', 'title: Системы модели A'),
     )
     await card(page, A)
     await expect(page.locator('.breadcrumbs')).toContainText('Системы модели A', { timeout: 15000 })

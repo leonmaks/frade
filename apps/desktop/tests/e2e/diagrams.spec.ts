@@ -6,7 +6,7 @@ async function dragObject(
   page: Page,
   options: { name?: string; repositoryId?: string; sourceId?: string; x?: number; y?: number } = {},
 ) {
-  const name = options.name ?? 'Маркетплейс'
+  const name = options.name ?? 'Портал заказов'
   const readyFrame = page.locator('.diagram-slot iframe')
   if (await readyFrame.count()) {
     await expect(readyFrame).toBeVisible()
@@ -171,7 +171,7 @@ test('repository diagram opens in ordinary tabs, edits native XML and saves', as
     const path = join(fixture.dataRoot, '_diagrams/Проект 2026/Обзор.drawio'),
       xml = await readFile(path, 'utf8')
     expect(xml).toContain('fradeObjectId')
-    expect(xml).toContain('Маркетплейс')
+    expect(xml).toContain('Портал заказов')
     await page.screenshot({ path: info.outputPath('diagram.png') })
     await dragObject(page)
     await expect(page.locator('.dirty-dot')).toHaveCount(1)
@@ -275,8 +275,8 @@ test('Frade native diagram preserves bindings and responds to repository events 
                     object: {
                       ref: object.ref,
                       typeId: object.typeId,
-                      name: 'Маркетплейс NRT',
-                      attributes: { ...object.attributes, title: 'Маркетплейс NRT' },
+                      name: 'Портал заказов NRT',
+                      attributes: { ...object.attributes, title: 'Портал заказов NRT' },
                     },
                   },
                 ],
@@ -297,7 +297,7 @@ test('Frade native diagram preserves bindings and responds to repository events 
     )
     expect(result.ok).toBe(true)
     await page.getByRole('tab', { name: /Живая схема.frade/ }).click()
-    await expect(page.locator('.x6-node')).toContainText('Маркетплейс NRT', { timeout: 15000 })
+    await expect(page.locator('.x6-node')).toContainText('Портал заказов NRT', { timeout: 15000 })
     await page
       .locator('.repository-diagram .editor-actions')
       .getByRole('button', { name: 'Сохранить', exact: true })
@@ -305,7 +305,7 @@ test('Frade native diagram preserves bindings and responds to repository events 
     await expect(page.locator('.dirty-dot')).toHaveCount(0)
     const updated = JSON.parse(await readFile(path, 'utf8'))
     expect(updated.graph.nodes[0].repositoryRef.objectId).toBe(objectId)
-    expect(updated.graph.nodes[0].label).toBe('Маркетплейс NRT')
+    expect(updated.graph.nodes[0].label).toBe('Портал заказов NRT')
     await expect
       .poll(() => page.locator('.frade-canvas .canvas').evaluate((el) => el.clientWidth))
       .toBeGreaterThan(100)
@@ -319,7 +319,7 @@ test('Frade native diagram preserves bindings and responds to repository events 
       .getByRole('treeitem')
       .filter({ hasText: /^Живая схема.frade$/ })
       .dblclick()
-    await expect(page.locator('.x6-node')).toContainText('Маркетплейс NRT')
+    await expect(page.locator('.x6-node')).toContainText('Портал заказов NRT')
     updated.graph.nodes.push({
       ...updated.graph.nodes[0],
       id: 'unresolved-cell',
@@ -530,7 +530,9 @@ test('mixed diagram tabs share Save All, keep live editor state, reorder, discar
     await app.close()
     app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
     page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.getByRole('status').filter({ hasText: /^Backend:/ })).toHaveText(
+      'Backend: ready',
+    )
     await expect(page.locator('.editor-tabs').getByRole('tab')).toHaveCount(2)
     await expect(page.getByRole('tab').first()).toHaveText('Two.frade')
     await expect(page.getByRole('tab', { name: 'One.drawio', exact: true })).toBeVisible()
@@ -698,12 +700,12 @@ for (const format of ['drawio', 'frade']) {
       await expect(page.locator('.diagram-references summary')).toContainText('(2)')
       const label =
         format === 'frade'
-          ? page.locator('.x6-node').filter({ hasText: 'Маркетплейс' })
+          ? page.locator('.x6-node').filter({ hasText: 'Портал заказов' })
           : page
               .locator('iframe')
               .contentFrame()
               .locator('.geDiagramContainer')
-              .getByText('Маркетплейс', { exact: true })
+              .getByText('Портал заказов', { exact: true })
       await expect(label).toBeVisible()
       const box = await label.boundingBox()
       expect(box).not.toBeNull()
@@ -715,7 +717,7 @@ for (const format of ['drawio', 'frade']) {
       await expect(page.locator('.dirty-dot')).toHaveCount(0)
       const saved = await readFile(file, 'utf8')
       expect(saved).toContain('services')
-      expect(saved).toContain('Маркетплейс')
+      expect(saved).toContain('Портал заказов')
       await page.screenshot({ path: info.outputPath('navigator-drop-' + format + '.png') })
       await app.close()
       const stored = JSON.parse(await readFile(profilePath, 'utf8'))
@@ -807,8 +809,8 @@ for (const format of ['frade', 'drawio'] as const) {
       const initial = await readFile(file, 'utf8')
       expect(initial).toContain(format === 'frade' ? '"shadow"' : 'shadow=1')
       const openCard = async () => {
-        await page.getByLabel('Поиск объектов', { exact: true }).fill('Маркетплейс')
-        await page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').dblclick()
+        await page.getByLabel('Поиск объектов', { exact: true }).fill('Портал заказов')
+        await page.locator('[data-object-id="atlas.systems.orders"]').dblclick()
         await page.getByLabel('Поиск объектов', { exact: true }).fill('')
       }
       const diagram = async () => page.getByRole('tab', { name: /Системы[.]/ }).click()
@@ -834,7 +836,7 @@ for (const format of ['frade', 'drawio'] as const) {
         await parent.locator('.reference-value').click()
         await parent.getByRole('option').last().click()
       } else {
-        await parent.locator('input, textarea').fill('ecogroup.berezka.systems.berezka.catalog')
+        await parent.locator('input, textarea').fill('atlas.systems.orders.catalog')
       }
       await page.keyboard.press('Control+s')
       await expect(page.locator('.inspector')).toBeVisible()
@@ -875,7 +877,9 @@ for (const format of ['frade', 'drawio'] as const) {
       await app.close().catch(() => {})
       app = await launch()
       page = await app.firstWindow()
-      await expect(page.getByRole('status')).toHaveText('Backend: ready')
+      await expect(page.getByRole('status').filter({ hasText: /^Backend:/ })).toHaveText(
+        'Backend: ready',
+      )
       await expect(rect('#123456')).toHaveAttribute('stroke-width', '3', { timeout: 30000 })
       await page.getByRole('button', { name: 'Настройки репозитория', exact: true }).click()
       const restored = page.getByRole('dialog', { name: 'Метаописание репозитория', exact: true })
@@ -968,15 +972,15 @@ for (const format of ['frade', 'drawio'] as const) {
               return original.apply(this, args)
             }
           })
-      await dragObject(page, { name: 'Маркетплейс', x: 80, y: 120 })
-      await dragObject(page, { name: 'CRM', x: 400, y: 300 })
+      await dragObject(page, { name: 'Портал заказов', x: 80, y: 120 })
+      await dragObject(page, { name: 'Сервис доставки', x: 400, y: 300 })
       const canvas = () =>
         format === 'frade'
           ? page.locator('.diagram-slot .x6-graph')
           : page.locator('.diagram-slot iframe').contentFrame().locator('.geDiagramContainer')
       const label = (name: string) => canvas().getByText(name, { exact: true })
-      const a = await label('Маркетплейс').boundingBox(),
-        b = await label('CRM').boundingBox()
+      const a = await label('Портал заказов').boundingBox(),
+        b = await label('Сервис доставки').boundingBox()
       if (!a || !b) throw Error('System labels unavailable')
       if (format === 'drawio') {
         const search = page.getByLabel('Поиск объектов', { exact: true })
@@ -990,8 +994,8 @@ for (const format of ['frade', 'drawio'] as const) {
         })
         await expect(search).toBeFocused()
         await expect(search).toHaveValue('host focus regression')
-        await expect(label('Маркетплейс')).toBeVisible()
-        await expect(label('CRM')).toBeVisible()
+        await expect(label('Портал заказов')).toBeVisible()
+        await expect(label('Сервис доставки')).toBeVisible()
         await search.fill('')
       }
       const source = { x: a.x + a.width / 2, y: a.y + a.height / 2 },
@@ -1013,7 +1017,7 @@ for (const format of ['frade', 'drawio'] as const) {
       await expect(line()).toBeAttached()
       // Move the target by its label; the attached bundle follows it.
       const before = await line().getAttribute('d'),
-        current = await label('CRM').boundingBox()
+        current = await label('Сервис доставки').boundingBox()
       await page.mouse.move(current!.x + current!.width / 2, current!.y + current!.height / 2)
       await page.mouse.down()
       await page.mouse.move(target.x - 40, target.y + 65, { steps: 12 })

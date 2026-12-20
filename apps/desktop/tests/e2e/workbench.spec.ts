@@ -2,13 +2,14 @@ import { test, expect, _electron as electron } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { createHash } from 'node:crypto'
-// Shared real-data fixture generator.
+// Shared first-party fixture generator.
 import { createKaFixture } from '../../../../scripts/ka-fixtures.mjs'
 
 // eslint-disable-next-line no-empty-pattern
 test('KA opens through UI, edits a card, saves original YAML and restores workspace', async ({}, info) => {
   test.setTimeout(120000)
   const fixture = await createKaFixture()
+  const original = await createKaFixture({ destination: join(fixture.destination, 'untouched') })
   const userData = join(fixture.destination, 'desktop-profile')
   const env = { ...process.env, FRADE_USER_DATA: userData }
   let app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
@@ -125,14 +126,9 @@ test('KA opens through UI, edits a card, saves original YAML and restores worksp
       description,
     )
     for (const file of fixture.manifest.files) {
-      const metadata = file.path.startsWith('metadata/')
-      const originalRoot = metadata
-        ? (process.env.FRADE_KA_META_ROOT ?? 'E:/sber.wsp/ka_dzo/_ecosystems_')
-        : (process.env.FRADE_KA_DATA_ROOT ?? 'E:/sber.wsp/ka_dzo/KA')
-      const original = join(originalRoot, file.path.slice(file.path.indexOf('/') + 1))
       expect(
         createHash('sha256')
-          .update(await readFile(original))
+          .update(await readFile(join(original.destination, file.path)))
           .digest('hex'),
       ).toBe(file.sha256)
     }
@@ -144,7 +140,7 @@ test('KA opens through UI, edits a card, saves original YAML and restores worksp
           objects: fixture.manifest.objects,
           changed,
           untouched: fixture.manifest.files.length - 1,
-          originalsUnchanged: fixture.manifest.files.length,
+          untouchedReferenceFiles: original.manifest.files.length,
           destination: fixture.destination,
         },
         null,

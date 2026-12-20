@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { createKaFixture } from '../../../../scripts/ka-fixtures.mjs'
 // eslint-disable-next-line no-empty-pattern
-test('INS-001/004 real KA typed scalar, nested, reference edits; shared groups, external conflict, keyboard cancel and geometry', async ({}, info) => {
+test('INS-001/004 synthetic KA typed scalar, nested, reference edits; shared groups, external conflict, keyboard cancel and geometry', async ({}, info) => {
   test.setTimeout(120000)
   const f = await createKaFixture()
   const app = await electron.launch({
@@ -27,8 +27,8 @@ test('INS-001/004 real KA typed scalar, nested, reference edits; shared groups, 
     await expect(page.locator('.status-message')).toContainText('138 объектов')
     await page
       .getByLabel('Поиск объектов', { exact: true })
-      .fill('ecogroup.berezka.systems.berezka')
-    await page.locator('[data-object-id="ecogroup.berezka.systems.berezka"]').click()
+      .fill('atlas.systems.orders')
+    await page.locator('[data-object-id="atlas.systems.orders"]').click()
     const description = page.locator('.field[data-field-path="description"] textarea')
     await description.fill('UI typed properties')
     const numeric = page.locator('.field[data-field-path="rto"] input')
@@ -60,24 +60,24 @@ test('INS-001/004 real KA typed scalar, nested, reference edits; shared groups, 
     await page.locator('.editor-group').last().locator('textarea').first().focus()
     await page
       .getByLabel('Поиск объектов', { exact: true })
-      .fill('ecogroup.berezka.systems.berezka.catalog')
-    await page.locator('[data-object-id="ecogroup.berezka.systems.berezka.catalog"]').dblclick()
+      .fill('atlas.systems.orders.catalog')
+    await page.locator('[data-object-id="atlas.systems.orders.catalog"]').dblclick()
     const sourceTab = page
       .locator('.editor-group')
       .last()
       .locator('.editor-tab')
       .filter({
-        has: page.locator('[role="tab"][title$=" / ecogroup.berezka.systems.berezka.catalog"]'),
+        has: page.locator('[role="tab"][title$=" / atlas.systems.orders.catalog"]'),
       })
     await sourceTab.dragTo(page.locator('.editor-group').first(), {
       targetPosition: { x: 25, y: 70 },
     })
     await expect(
       page.locator('.editor-group').first().locator('[role="tab"][aria-selected="true"]'),
-    ).toHaveAttribute('title', /systems\.berezka\.catalog$/)
+    ).toHaveAttribute('title', /systems\.orders\.catalog$/)
     await expect(
       page.locator('.editor-group').last().locator('[role="tab"][aria-selected="true"]'),
-    ).toHaveAttribute('title', /systems\.berezka$/)
+    ).toHaveAttribute('title', /systems\.orders$/)
     await page.locator('.editor-group').first().locator('.editor-tab.active .close-tab').click()
     await expect(page.locator('.inspector')).toHaveCount(2)
     await page
@@ -142,8 +142,8 @@ test('INS-001/004 real KA typed scalar, nested, reference edits; shared groups, 
     const schemaFile = join(f.metadataRoot, 'kadzo/v2025/entities/application/systems.yaml'),
       schema = await readFile(schemaFile, 'utf8'),
       changed = schema.replace(
-        'title: &entity_title Системы',
-        'title: &entity_title Системы новой модели',
+        'title: Системы',
+        'title: Системы новой модели',
       )
     expect(changed).not.toBe(schema)
     await writeFile(schemaFile, changed)

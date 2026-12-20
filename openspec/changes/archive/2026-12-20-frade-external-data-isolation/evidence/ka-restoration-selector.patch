@@ -1,0 +1,26 @@
+diff --git a/apps/desktop/tests/e2e/diagrams.spec.ts b/apps/desktop/tests/e2e/diagrams.spec.ts
+index 5110878dd..8080530a9 100644
+--- a/apps/desktop/tests/e2e/diagrams.spec.ts
++++ b/apps/desktop/tests/e2e/diagrams.spec.ts
+@@ -530,7 +530,9 @@ test('mixed diagram tabs share Save All, keep live editor state, reorder, discar
+     await app.close()
+     app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
+     page = await app.firstWindow()
+-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
++    await expect(page.getByRole('status').filter({ hasText: /^Backend:/ })).toHaveText(
++      'Backend: ready',
++    )
+     await expect(page.locator('.editor-tabs').getByRole('tab')).toHaveCount(2)
+     await expect(page.getByRole('tab').first()).toHaveText('Two.frade')
+     await expect(page.getByRole('tab', { name: 'One.drawio', exact: true })).toBeVisible()
+@@ -875,7 +877,9 @@ for (const format of ['frade', 'drawio'] as const) {
+       await app.close().catch(() => {})
+       app = await launch()
+       page = await app.firstWindow()
+-      await expect(page.getByRole('status')).toHaveText('Backend: ready')
++      await expect(page.getByRole('status').filter({ hasText: /^Backend:/ })).toHaveText(
++        'Backend: ready',
++      )
+       await expect(rect('#123456')).toHaveAttribute('stroke-width', '3', { timeout: 30000 })
+       await page.getByRole('button', { name: 'Настройки репозитория', exact: true }).click()
+       const restored = page.getByRole('dialog', { name: 'Метаописание репозитория', exact: true })
