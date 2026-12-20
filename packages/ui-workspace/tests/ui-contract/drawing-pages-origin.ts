@@ -239,6 +239,21 @@ const refusalFiles = [
   'apps/desktop/tests/e2e/ui-contract-theme.spec.ts',
   'packages/ui-workspace/tests/ui-contract/vscode-dark-2026-origin.ts',
 ]
+const variantBThemeSource = '485aa6007ac0a55425b214c3f4b89e92e9c199248a4e2fcbcb8058be149a131e'
+function recoverThemeSourceBeforeVariantB(file: string, bytes: Buffer, adoptedSha256: string): Buffer {
+  if (file !== refusalFiles[1] || sha(bytes) !== variantBThemeSource) return bytes
+  let source = bytes.toString()
+  for (const [current, previous, count] of [
+    ['atlas.systems.orders', 'ecogroup.berezka.systems.berezka', 9],
+    ['Портал заказов', 'Маркетплейс', 3],
+  ] as const) {
+    demand(source.split(current).length - 1 === count, 'ADOPTED_SOURCE_HASH:' + file)
+    source = source.replaceAll(current, previous)
+  }
+  const predecessor = Buffer.from(source)
+  demand(sha(predecessor) === adoptedSha256, 'REFUSAL_ORIGIN_PREDECESSOR')
+  return predecessor
+}
 function readStagingRefusalOrigin(root: string, file: string, live: Buffer): Buffer | undefined {
   if (!refusalFiles.includes(file)) return
   demand(safeRead(root, file).equals(live), 'ADOPTED_SOURCE_HASH:' + file)
@@ -279,10 +294,11 @@ function readStagingRefusalOrigin(root: string, file: string, live: Buffer): Buf
     fuiPins.length === 1 && fui.predecessor.sha256 === fuiPins[0].sha256 &&
     main.hunks.length === 12 && api.hunks.length === 3 && fui.hunks.length === 2, 'REFUSAL_ORIGIN_PIN')
   const entry = adoption.entries.find(entry => entry.file === file)!
-  const canonical = canonicalPublicationBytes(live), text = canonical.toString()
+  const physicalCanonical = canonicalPublicationBytes(live)
   const exactLegacy = sha(live) === entry.predecessor.sha256
-  demand(exactLegacy || live.equals(canonical) || live.equals(Buffer.from(text.replaceAll('\n', '\r\n'))), 'ADOPTED_SOURCE_HASH:' + file)
-  let restored = text
+  demand(exactLegacy || live.equals(physicalCanonical) || live.equals(Buffer.from(physicalCanonical.toString().replaceAll('\n', '\r\n'))), 'ADOPTED_SOURCE_HASH:' + file)
+  const canonical = recoverThemeSourceBeforeVariantB(file, physicalCanonical, entry.adoptedCanonicalSha256)
+  let restored = canonical.toString()
   if (sha(canonical) !== entry.predecessor.canonicalSha256) {
     demand(sha(canonical) === entry.adoptedCanonicalSha256, 'ADOPTED_SOURCE_HASH:' + file)
     for (const hunk of [...entry.hunks].reverse()) {

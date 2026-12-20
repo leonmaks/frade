@@ -17,6 +17,7 @@ import {
 } from '../../tests/ui-contract/drawing-pages-current.mjs'
 import {
   publicationEvidence,
+  variantBCiGeneration,
   publicationProducer,
   publicationPhysical,
   publicationEnvironmentKeys,
@@ -28,13 +29,15 @@ import {
 } from '../../tests/ui-contract/drawing-pages-publication.mjs'
 
 const root = fs.realpathSync(process.cwd()).replaceAll('\\', '/')
-const [mode, profile] = process.argv.slice(2)
+const [mode, profile, generation, ...extra] = process.argv.slice(2)
 if (
+  extra.length ||
   !['batch', 'gate', 'pin'].includes(mode) ||
-  (mode !== 'pin' && !['clean', 'working'].includes(profile))
+  (mode !== 'pin' && !['clean', 'working'].includes(profile)) ||
+  (generation !== undefined && (generation !== variantBCiGeneration || profile !== 'clean'))
 )
   throw Error('PUBLICATION_COMMAND')
-const physical = (file) => publicationPhysical(profile, file)
+const physical = (file) => publicationPhysical(profile, file, generation)
 const read = (file) => fs.readFileSync(physical(file))
 const put = (file, bytes) => {
   fs.mkdirSync(path.dirname(physical(file)), { recursive: true })
@@ -253,7 +256,7 @@ async function recordRole(role, control, buildSelection, plan) {
   return execution
 }
 async function batch() {
-  const target = publicationEvidence + '/profiles/' + profile
+  const target = physical(evidenceOwner).slice(0, -1)
   if (fs.existsSync(target + '/progress.json')) throw Error('EXPLICIT_REASSESSMENT_REQUIRED')
   const planRaw = fs.readFileSync(
     legacyPublicationManifest.replace(
@@ -267,6 +270,7 @@ async function batch() {
   const control = {
     version: 1,
     profile,
+    ...(generation ? { generation } : {}),
     snapshotRoot: root,
     producer: { file: publicationProducer, sha256: fileHash(publicationProducer) },
     runtime: runtime(env),
@@ -332,7 +336,7 @@ async function batch() {
 }
 async function gate() {
   const proof = readDrawingPagesPublication(root)
-  if (proof.name !== profile) throw Error('WRONG_GATE_PROFILE')
+  if (proof.name !== profile || proof.generation !== generation) throw Error('WRONG_GATE_PROFILE')
   verifyDrawingPagesCurrent(root, proof.manifest, proof.read)
   const before = inputs(),
     env = environment(),
@@ -395,6 +399,20 @@ async function gate() {
 function pin() {
   const file = bootstrapPin,
     original = fs.readFileSync(file, 'utf8')
+  if (generation === variantBCiGeneration) {
+    const symbol = 'drawingPagesVariantBCiPublicationManifestSha256'
+    if (original.includes(symbol)) throw Error('PUBLICATION_GENERATION_ALREADY_PINNED')
+    const raw = read(evidenceOwner + 'source-adoption-manifest.json')
+    const manifest = JSON.parse(raw)
+    if (manifest.publicationControl.generation !== generation) throw Error('PUBLICATION_GENERATION')
+    const verified = verifyDrawingPagesCurrent(root, manifest, read)
+    verifyPublicationControls(manifest, read, legacy())
+    const separator = original.endsWith('\n') ? '' : '\n'
+    fs.writeFileSync(file, original + separator + "export const " + symbol + " = '" + sha256(raw) + "'\n")
+    readDrawingPagesPublication(root)
+    console.log(JSON.stringify({ status: 'PASS', profile, generation, verified }))
+    return
+  }
   const retained = original.replace(
     /^export const drawingPages(?:Clean|Working)PublicationManifestSha256 = '[a-f0-9]{64}'\r?\n/gm,
     '',

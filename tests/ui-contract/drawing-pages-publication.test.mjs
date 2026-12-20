@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { publicationByteForms } from './drawing-pages-adoption.mjs'
 import { evidenceOwner, executionRoles, sha256 } from './drawing-pages-current.mjs'
 import {
   selectPublicationProfile,
+  publicationPhysical,
   parsePinnedPublicationManifest,
   verifyPublicationControls,
   publicationInvocation,
@@ -254,4 +256,30 @@ test('closed staging inventory requires all eighteen exact cases without loss du
       assert.throws(() => verifyPublicationControls(f.manifest, f.read, f.legacy), /PUBLICATION_NEW_CASE_SCOPE/)
     }
   }
+})
+
+test('Windows CI enables long Git paths before the complete checkout', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8')
+    .replaceAll('\r\n', '\n')
+  const windows = workflow.split('\n  draw-chromium-windows:\n')[1]?.split('\n  ui-compliance:\n')[0]
+  assert.ok(windows)
+  const [beforeCheckout, afterCheckout] = windows.split('      - uses: actions/checkout@v4\n')
+  assert.ok(afterCheckout)
+  assert.match(beforeCheckout, /GIT_CONFIG_COUNT: '1'\n\s+GIT_CONFIG_KEY_0: core\.longpaths\n\s+GIT_CONFIG_VALUE_0: 'true'/)
+  for (const command of ['pnpm ui:checkout:check', 'pnpm test:e2e', 'pnpm test:desktop'])
+    assert.ok(afterCheckout.includes(command), command)
+})
+
+test('fresh clean generation uses isolated evidence and keeps the original invocation contract', () => {
+  const f = controls()
+  const file = evidenceOwner + 'current-execution/workspace/report.json'
+  const original = publicationPhysical('clean', file)
+  const fresh = publicationPhysical('clean', file, 'variant-b-ci')
+  assert.match(original, /\/profiles\/clean\//)
+  assert.match(fresh, /\/profiles\/variant-b-ci\//)
+  assert.notEqual(fresh, original)
+  assert.throws(() => publicationPhysical('working', file, 'variant-b-ci'), /PUBLICATION_GENERATION/)
+  assert.throws(() => publicationPhysical('clean', file, 'unapproved'), /PUBLICATION_GENERATION/)
+  f.manifest.publicationControl.generation = 'unapproved'
+  assert.throws(() => verifyPublicationControls(f.manifest, f.read, f.legacy), /PUBLICATION_GENERATION/)
 })
