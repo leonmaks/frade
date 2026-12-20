@@ -1,5 +1,11 @@
 # Frade branch status
 
+## Variant B CI proof repair
+
+- Branch `codex/variant-b-ci-repair`, worktree `E:/dev/codex/frade/.worktrees/variant-b-ci-repair`, Git common `E:/dev/codex/frade/.git`, original base `208e7e51498255c7d3a7118f2de94aef7f14652d`. Target branch checkpoint `5926465a99e017c5d221cbd98d3908fb55b74313`.
+- Both CI runs failed at Windows checkout, the frozen UI historical origin and the exact clean profile closure. The independent clean checkout reproduced the two closure failures and enumerated the exact inputs.
+- Plan and task authority in `openspec/changes/variant-b-ci-proof-repair`. Exact approved PRE and POST `gpt-6.1-sol / high`. Strict validation, PRE, repair, fresh exact profile and both remote results pending. No user checkout edits or push.
+
 ## Variant B external-data isolation publication
 
 - This commit publishes only the completed isolation change and its archive. Source checkpoint 7b97935bd860f2e414c7250f5e7ec5850b2f0b0b, first-party implementation baseline 341a58f447b124c848c3dd5b10925a72d3c77eac, remote base 307ae004eb1e6293b60505ef82498f268cf2cd63.

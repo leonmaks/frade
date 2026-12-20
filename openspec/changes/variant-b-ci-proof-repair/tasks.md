@@ -1,0 +1,19 @@
+# Tasks
+
+## 1. Scope and PRE
+
+- [x] 1.1 Record observed remote failures, exact clean closure difference and affected contracts.
+- [ ] 1.2 Strictly validate the change and receive exact confined PRE.
+
+## 2. Regression and repair
+
+- [ ] 2.1 Preserve baseline failure evidence and add focused origin and selectable-generation regressions.
+- [ ] 2.2 Enable complete long-path checkout and compose the exact historical theme successor.
+- [ ] 2.3 Add distinct exact clean generation and verify prior archive, pins, limits and tests.
+
+## 3. Fresh proof and release checks
+
+- [ ] 3.1 Run focused tests, static checks and OpenSpec verification.
+- [ ] 3.2 Run and validate a fresh complete clean runtime profile on the exact candidate.
+- [ ] 3.3 Receive confined POST and pass the read-only architecture gate.
+- [ ] 3.4 Publish the scoped repair and verify successful CI jobs on both exact SHAs.

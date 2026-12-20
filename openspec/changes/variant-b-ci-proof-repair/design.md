@@ -1,0 +1,26 @@
+# Design
+
+## Owner and approval
+
+Change `variant-b-ci-proof-repair`, branch `codex/variant-b-ci-repair`, worktree `E:/dev/codex/frade/.worktrees/variant-b-ci-repair`, base `208e7e51498255c7d3a7118f2de94aef7f14652d` from published main. The second destination starts at `5926465a99e017c5d221cbd98d3908fb55b74313`. User decision `Да, PRE и POST gpt-6.1-sol / high` applies to this repair. Shared policy release `a6829c6d731b73a23dce8ada25f89d4aa2fb37a1a75e568314e956fa647b3da5`, policy SHA-256 `6c6cf78fccfc4dac9e53c859715850db127f897e7eb79aa94957134bd1c1ffeb`.
+
+## Actual failures
+
+Both Windows jobs failed in actions/checkout with Filename too long. The previous published tree has 2,741 artifacts in the affected historical directory, with relative paths as long as 292 characters. The workflow never enabled Git-for-Windows long paths before checkout. Windows needs a full checkout because historical source and report paths are mandatory verification inputs.
+
+Both foundation jobs fail during the ui-workspace tests in pnpm check. The Variant B theme test is exact canonical SHA-256 `485aa6007ac0a55425b214c3f4b89e92e9c199248a4e2fcbcb8058be149a131e`. The current historical route expects predecessor `a53a5de099a7f9c16dbcd3efd288026c16c3074ad7b83e6aca9c07a7f49beab6`. The working test changed fixture construction and keeps its user-facing assertions. Compose a single closed reversible delta on that file before the unchanged refusal-origin authority. Bind the actual successor, both newline forms, exact inverse uniqueness and exact predecessor. Keep refusal and LDE authorities, rollback/focus contracts and tamper negatives.
+
+Both standalone UI jobs fail PUBLICATION_PROFILE_CLOSURE. The canonically checked out remote tree has 680 inputs while the immutable clean profile has 678. The only overlap changes are eleven approved fixture/consumer inputs and two additions. The unrelated working profile covers 735 paths including local routing work, and cannot be selected for either destination.
+
+## Chosen implementation
+
+1. Configure core.longpaths for the hosted Windows job before normal actions/checkout. Probe a tracked path exceeding the Win32 limit with real Git and verify CI keeps all original steps.
+2. Scope the historical successor to the exact theme test. Authenticate the live source, inverse and predecessor against independent pins, and continue through the existing immutable origin and archived assertions. Introduce positive and negative regression coverage before changing the reader. Reuse existing canonical byte forms and fixture machinery. Windows and Ubuntu must exercise the existing assertions.
+3. Add a dedicated clean evidence generation alongside the prior clean and working containers. Bind the generation name/path in the existing invocation records and select only a pinned manifest with a complete matching live input path set and actual per-file bytes. Maintain actual producer, invocation, runtime, zero exit, before/after fingerprints, all seven test roles plus build, all 50 presentation cases and the original p95 limit. The earlier profiles and their raw records remain immutable. A new pin is valid only after real producer completion. Preserve deterministic rejection of unknown generation, mismatch, missing, reordered, duplicate or unpinned inputs. If an exact unchanged archived input is consumed by a historical-only test during collection, use the historical authority already permitted for those exact bytes; the separate current profile check remains mandatory.
+4. Validate strict OpenSpec then obtain PRE, RED, focused GREEN, format/lint and targeted consumer checks. Run the existing clean eight-role Windows profile on the final source and verify it through normal entry points. Then obtain independent POST and run a read-only architecture review. Publish only verified CI scope on the two authorized destinations and confirm all three jobs for both exact final SHAs. No worktree-local profile or external data is eligible for publication.
+
+## Strategy and bounds
+
+Windows settings alone take minutes and leave both Ubuntu failures. Reusing the previous clean profile alone cannot certify changed inputs. Separating historical and current proof through a fresh exact clean profile retains the existing invariants and avoids running the unrelated dirty profile or a local whole-release regression. The install used 336 cached dependencies in 15.3 seconds. Forecast a few minutes for focused checks, 5–12 minutes for each review and 8–25 minutes for one clean Windows profile, dependent on availability of the matching local Electron binary, browser and desktop. No assumed success probability. The bounded probe is one checkout, one selected historical regression and one short runtime availability probe. Reassess after the bounded probe, after a failed deterministic role and when a tested input changes. Do not retry deterministic failures or adjust timeouts/tolerances to obtain green.
+
+Applicable UI contracts are the unchanged presentation and accessibility cases of the supplied clean execution plan. There are no UI product, routing or persisted model changes. Preserve existing native keyboard and pointer interactions, light/dark/high-contrast and density coverage, and scoped KA recovery/restore so archived proof remains verifiable.
