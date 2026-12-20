@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent Draw.io integration example</title>
+<h1>Draw.io integration example</h1>
+<p>Native XML; manual browser-local save. Download a copy before clearing browser storage.</p>
+<nav aria-label="Document actions">
+<button id="new">New sample</button>
+<label>Open .drawio <input id="open" type="file" accept=".drawio,.xml"></label>
+<button id="save">Save locally</button>
+<button id="reopen">Reopen saved</button>
+<button id="download">Download XML</button>
+<button id="dispose">Close editor</button>
+</nav>
+<p id="status" role="status" aria-live="polite">Loading</p>
+<main id="editor"></main>
+<script type="module" src="./host.mjs"></script>
+</html>
