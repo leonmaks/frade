@@ -1,0 +1,80 @@
+diff --git a/scripts/universal-traceability.mjs b/scripts/universal-traceability.mjs
+index b0dc211e7..6453abd93 100644
+--- a/scripts/universal-traceability.mjs
++++ b/scripts/universal-traceability.mjs
+@@ -11,0 +12 @@ const family = /^@(UE|UM|UR|UN|UQ|UT|US|UC|CP)-\d{3}$/
++const requirementLike = /^@[A-Z][A-Z0-9]*-/
+@@ -22,0 +24,3 @@ function requirementFamily(feature) {
++  const examples = feature.children.flatMap((child) =>
++    (child.scenario?.examples ?? []).flatMap((example) => example.tags.map((tag) => tag.name)),
++  )
+@@ -24,2 +28,2 @@ function requirementFamily(feature) {
+-  for (const tag of tags(feature)) {
+-    if (!/^@[A-Z][A-Z0-9]*-/.test(tag)) continue
++  for (const tag of [...tags(feature), ...examples]) {
++    if (!requirementLike.test(tag)) continue
+@@ -30,0 +35,2 @@ function requirementFamily(feature) {
++  if (examples.some((tag) => requirementLike.test(tag)))
++    fail('Requirement tags on Examples are unsupported')
+@@ -339,0 +346,2 @@ export function inspectUniversalFeature({
++    if (ts.isFunctionExpression(run) && run.asteriskToken)
++      fail('Generator step functions are not executed by the runner')
+diff --git a/tests/contract/universal-traceability.test.mjs b/tests/contract/universal-traceability.test.mjs
+index 7a089787b..0563c2b07 100644
+--- a/tests/contract/universal-traceability.test.mjs
++++ b/tests/contract/universal-traceability.test.mjs
+@@ -88,0 +89,13 @@ test('universal trace links the actual expanded case to an awaited assertion-bea
++for (const kind of ['function*', 'async function*']) {
++  test('universal trace rejects an assertion in a ' + kind + ' step', () => {
++    const generator = source.replace(
++      'run: () => { expect(true).toBe(true) }',
++      'run: ' + kind + ' () { expect(true).toBe(true) }',
++    )
++    assert.throws(() => inspect(feature, generator), /Generator step/)
++  })
++  test('universal trace rejects a ' + kind + ' step before an ordinary assertion', () => {
++    const generator = source.replace('run: () => {}', 'run: ' + kind + ' () { yield 1 }')
++    assert.throws(() => inspect(feature, generator), /Generator step/)
++  })
++}
+@@ -317,0 +331,40 @@ function parseDispatch(text) {
++
++function withExampleTag(tag, featureTag = '@US-006') {
++  return (
++    feature.replace('@US-006', featureTag).replace('Scenario:', 'Scenario Outline:') +
++    ['    ' + tag, '    Examples:', '      | sample |', '      | value  |', ''].join('\n')
++  )
++}
++
++for (const [tag, error] of [
++  ['@US-06', /Malformed/],
++  ['@ZZ-999', /Malformed/],
++  ['@CORE-004', /Mixed/],
++  ['@US-999', /Examples/],
++  ['@US-006', /Examples/],
++]) {
++  test('parsed Examples reject ' + tag + ' before dispatch', () => {
++    assert.throws(() => isUniversalFeature(parseDispatch(withExampleTag(tag))), error)
++  })
++  test('parsed Examples reject ' + tag + ' during inspection', () => {
++    assert.throws(() => inspect(withExampleTag(tag)), error)
++  })
++}
++
++test('legacy dispatch rejects a Universal requirement attached to Examples', () => {
++  assert.throws(
++    () => isUniversalFeature(parseDispatch(withExampleTag('@US-006', '@CORE-004'))),
++    /Mixed/,
++  )
++})
++
++test('ordinary Examples annotations preserve Universal expansion and legacy dispatch', () => {
++  const universal = withExampleTag('@smoke')
++  assert.equal(isUniversalFeature(parseDispatch(universal)), true)
++  assert.deepEqual(
++    inspect(universal).map(({ requirement }) => requirement),
++    ['US-006'],
++  )
++  assert.equal(isUniversalFeature(parseDispatch(withExampleTag('@smoke', '@CORE-004'))), false)
++})
++

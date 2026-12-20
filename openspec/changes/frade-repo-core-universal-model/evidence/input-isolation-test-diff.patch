@@ -1,0 +1,182 @@
+diff --git a/packages/metamodel-domain/tests/bdd/universal-quality.test.ts b/packages/metamodel-domain/tests/bdd/universal-quality.test.ts
+index 43d27d9d0..eef6033a5 100644
+--- a/packages/metamodel-domain/tests/bdd/universal-quality.test.ts
++++ b/packages/metamodel-domain/tests/bdd/universal-quality.test.ts
+@@ -8 +8 @@ const steps: UniversalStep<any>[] = [
+-    pattern: /^the hash-pinned repo-b observation and source-required policy$/,
++    pattern: /^the deterministic first-party repo-b observation and source-required policy$/,
+diff --git a/packages/metamodel-domain/tests/universal/quality-fixture.ts b/packages/metamodel-domain/tests/universal/quality-fixture.ts
+index b4a7e85b7..cce5f91c7 100644
+--- a/packages/metamodel-domain/tests/universal/quality-fixture.ts
++++ b/packages/metamodel-domain/tests/universal/quality-fixture.ts
+@@ -1,2 +1,7 @@
+-import { createHash } from 'node:crypto'
+-import { readFileSync } from 'node:fs'
++import type {
++  JsonValue,
++  SourceDeclarations,
++  UniversalObservation,
++  UniversalQualityPolicy,
++  UniversalQualityRule,
++} from '../../src'
+@@ -4 +9,19 @@ import { readFileSync } from 'node:fs'
+-/** Test-only explicit metadata projection, not a production source adapter. */
++interface FixtureType {
++  typeId: string
++  attributes: {
++    key: string
++    required?: boolean
++    enumValues?: string[]
++    constraints?: { enum: string[] }
++  }[]
++  governance: {
++    id: string
++    when: { key: string; values?: JsonValue[] }[]
++    require: string[]
++  }[]
++}
++
++const systemType = 'fixture:System'
++const supportKeys = ['high_availability', 'disaster_recovery', 'backup']
++
++/** Project first-party observations and source declarations into quality-policy inputs. */
+@@ -6,21 +29,53 @@ export function qualityCorpus() {
+-  const load = (name: string, expected: string) => {
+-    const bytes = readFileSync(
+-      new URL('../../../../exp/repo-core-anon/repositories/repo-b/' + name, import.meta.url),
+-    )
+-    if (createHash('sha256').update(bytes).digest('hex') !== expected)
+-      throw Error('Pinned quality corpus changed: ' + name)
+-    return bytes.toString('utf8').replace(/^\uFEFF/, '')
+-  }
+-  const metadata = JSON.parse(
+-    load('metamodel.json', 'ad61da14bfe9d0f1f187365ca728f86cecdc71771672144ff0640d48359b1b49'),
+-  )
+-  const nodes = load(
+-    'nodes.jsonl',
+-    '7600e41c3dd92c0be899170d72497ef8af3ddf2d0e3dbd840a23bff9b85ccd16',
+-  )
+-    .trim()
+-    .split(/\r?\n/)
+-    .map((s) => JSON.parse(s))
+-  const rules: any[] = [],
+-    declarations: any[] = []
+-  for (const [typeIndex, type] of metadata.types.entries()) {
++  const owner = { key: 'owner', required: true }
++  const populatedTypes: FixtureType[] = [
++    {
++      typeId: systemType,
++      attributes: [owner],
++      governance: [
++        {
++          id: 'critical-system-support',
++          when: [{ key: 'tier', values: ['critical'] }, { key: 'deployed' }],
++          require: supportKeys,
++        },
++      ],
++    },
++    ...Array.from({ length: 19 }, (_, index) => ({
++      typeId: 'fixture:Kind' + (index + 1),
++      attributes: [
++        owner,
++        {
++          key: 'state',
++          enumValues: ['active', 'retired'],
++          constraints: { enum: ['active', 'planned'] },
++        },
++      ],
++      governance: [],
++    })),
++  ]
++  const types = [...populatedTypes, { typeId: 'fixture:Empty', attributes: [], governance: [] }]
++  const blanks: (JsonValue | undefined)[] = [null, '', '  ', [], {}, undefined]
++  const observations: UniversalObservation[] = Array.from({ length: 784 }, (_, index) => {
++    const typeId =
++      index < 14 ? systemType : populatedTypes[1 + (index % (populatedTypes.length - 1))].typeId
++    const value = index < 309 ? blanks[index % blanks.length] : 'owner-' + index
++    const attributes: Record<string, JsonValue> = {}
++    if (value !== undefined) attributes.owner = value
++    if (typeId === systemType) {
++      attributes.tier = index < 10 ? 'critical' : 'standard'
++      attributes.deployed = 'yes'
++      for (const key of supportKeys) {
++        attributes[key + '.mode'] = 'configured'
++        if (index >= 7) attributes[key] = 'configured'
++      }
++    } else {
++      attributes.state = 'active'
++    }
++    return {
++      ref: { repositoryId: 'example-repo-b', elementId: 'entry-' + index },
++      typeId,
++      attributes,
++    }
++  })
++  const rules: UniversalQualityRule[] = [],
++    declarations: SourceDeclarations[] = []
++  for (const [typeIndex, type] of types.entries()) {
+@@ -64,4 +119,8 @@ export function qualityCorpus() {
+-        when: rule.when.map((p: any) =>
+-          p.values?.length
+-            ? { kind: 'in', selector: { kind: 'key', key: p.key }, values: p.values }
+-            : { kind: 'filled', selector: { kind: 'key', key: p.key } },
++        when: rule.when.map((predicate) =>
++          predicate.values?.length
++            ? {
++                kind: 'in',
++                selector: { kind: 'key', key: predicate.key },
++                values: predicate.values,
++              }
++            : { kind: 'filled', selector: { kind: 'key', key: predicate.key } },
+@@ -69 +128 @@ export function qualityCorpus() {
+-        require: rule.require.map((key: string) => ({ kind: 'key', key })),
++        require: rule.require.map((key) => ({ kind: 'key', key })),
+@@ -73,13 +132,6 @@ export function qualityCorpus() {
+-  return {
+-    policy: {
+-      qualitySchemaVersion: 1,
+-      id: 'fixture:Quality',
+-      version: '1.0.0',
+-      rules,
+-      declarations,
+-    },
+-    observations: nodes.map((n) => ({
+-      ref: { repositoryId: n.repo, elementId: n.localId },
+-      typeId: n.type,
+-      attributes: n.attrs,
+-    })),
++  const policy: UniversalQualityPolicy = {
++    qualitySchemaVersion: 1,
++    id: 'fixture:Quality',
++    version: '1.0.0',
++    rules,
++    declarations,
+@@ -86,0 +139 @@ export function qualityCorpus() {
++  return { policy, observations }
+diff --git a/packages/metamodel-domain/tests/universal/quality.feature b/packages/metamodel-domain/tests/universal/quality.feature
+index 54c68e9d1..b56413feb 100644
+--- a/packages/metamodel-domain/tests/universal/quality.feature
++++ b/packages/metamodel-domain/tests/universal/quality.feature
+@@ -4 +4 @@ Feature: Readable observations with explicit quality policy
+-    Given the hash-pinned repo-b observation and source-required policy
++    Given the deterministic first-party repo-b observation and source-required policy
+@@ -10 +10 @@ Feature: Readable observations with explicit quality policy
+-    Given the hash-pinned repo-b observation and source-required policy
++    Given the deterministic first-party repo-b observation and source-required policy
+@@ -16 +16 @@ Feature: Readable observations with explicit quality policy
+-    Given the hash-pinned repo-b observation and source-required policy
++    Given the deterministic first-party repo-b observation and source-required policy
+diff --git a/packages/metamodel-domain/tests/universal/quality.test.ts b/packages/metamodel-domain/tests/universal/quality.test.ts
+index 8015fbedc..1e387df57 100644
+--- a/packages/metamodel-domain/tests/universal/quality.test.ts
++++ b/packages/metamodel-domain/tests/universal/quality.test.ts
+@@ -36,0 +37,9 @@ const evaluate = (p: any, attributes: any) =>
++it('recreates the first-party corpus with independent observations', () => {
++  const first = qualityCorpus(),
++    second = qualityCorpus()
++  expect(second).toEqual(first)
++  expect(second.observations[0]!.attributes).not.toBe(first.observations[0]!.attributes)
++  const refs = new Set(first.observations.map(({ ref }) => ref.elementId))
++  expect(refs.size).toBe(784)
++})
++

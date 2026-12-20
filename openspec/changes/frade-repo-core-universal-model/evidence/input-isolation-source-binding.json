@@ -1,0 +1,115 @@
+{
+  "reviewedPlanHead": "e2892047967e67cccc3ebd39c89e7ac5479829a3",
+  "originalOwnerHead": "907153f6e8ef12158d63fbdaa1dd80312c83cc67",
+  "absentExport": "exp/repo-core-anon",
+  "verifiedRecoveryFileCount": 48,
+  "removedPaths": [
+    "exp/repo-core-anon/README.md",
+    "exp/repo-core-anon/core/graph.schema.json",
+    "exp/repo-core-anon/core/model.json",
+    "exp/repo-core-anon/core/semantics.json",
+    "exp/repo-core-anon/core/services.json",
+    "exp/repo-core-anon/core/state-formats.json",
+    "exp/repo-core-anon/core/vocabulary.json",
+    "exp/repo-core-anon/formats/corp-sqlite.json",
+    "exp/repo-core-anon/formats/kadzo-yaml.json",
+    "exp/repo-core-anon/manifest.json",
+    "exp/repo-core-anon/repositories/repo-a/edges.jsonl",
+    "exp/repo-core-anon/repositories/repo-a/info.json",
+    "exp/repo-core-anon/repositories/repo-a/metamodel.json",
+    "exp/repo-core-anon/repositories/repo-a/nodes.jsonl",
+    "exp/repo-core-anon/repositories/repo-a/samples/card-corp.company-co_0001.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/card-corp.flow-flow_0001.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/card-corp.org-blk_0001.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/card-corp.subsystem-sub_0001.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/card-corp.system-sys_0001.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/search.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/tree-corp.company.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/tree-corp.org.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/tree-corp.subsystem.json",
+    "exp/repo-core-anon/repositories/repo-a/samples/tree-corp.system.json",
+    "exp/repo-core-anon/repositories/repo-a/state/company-value-journal.json",
+    "exp/repo-core-anon/repositories/repo-a/state/diagram-documents.json",
+    "exp/repo-core-anon/repositories/repo-a/state/ke-merge-journal.json",
+    "exp/repo-core-anon/repositories/repo-a/state/object-edits.json",
+    "exp/repo-core-anon/repositories/repo-a/stats.json",
+    "exp/repo-core-anon/repositories/repo-b/edges.jsonl",
+    "exp/repo-core-anon/repositories/repo-b/info.json",
+    "exp/repo-core-anon/repositories/repo-b/metamodel.json",
+    "exp/repo-core-anon/repositories/repo-b/nodes.jsonl",
+    "exp/repo-core-anon/repositories/repo-b/samples/card-kadzo.components-components.0001.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/card-kadzo.softwares-softwares.0001.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/card-kadzo.v2023.business_objects-business_objects.0001.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/card-kadzo.v2023.channels-channels.0001.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/card-kadzo.v2023.clients-clients.0001.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/card-kadzo.v2023.criticality_passport-criticality_passport.0001.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/search.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/tree-kadzo.v2023.channels.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/tree-kadzo.v2023.integrations.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/tree-kadzo.v2023.processes.json",
+    "exp/repo-core-anon/repositories/repo-b/samples/tree-kadzo.v2023.systems.json",
+    "exp/repo-core-anon/repositories/repo-b/state/company-value-journal.json",
+    "exp/repo-core-anon/repositories/repo-b/state/diagram-documents.json",
+    "exp/repo-core-anon/repositories/repo-b/state/object-edits.json",
+    "exp/repo-core-anon/repositories/repo-b/stats.json"
+  ],
+  "originalProductionTree": [
+    "040000 tree 4c792fe909c761c2a07f4318a2c5906c5dfae192\tapps/desktop/src",
+    "040000 tree 1b6671eb7c29d29e8d70656535dfc2dea1770ead\tpackages/metamodel-domain/src"
+  ],
+  "unchangedProductionDiffExit": 0,
+  "checks": [
+    {
+      "command": "selected metamodel-domain quality unit and BDD",
+      "report": "openspec/changes/frade-repo-core-universal-model/evidence/input-isolation-quality-results.json",
+      "exit": 0,
+      "sha256": "59f06147004962884e5ecc1a5ec5e813f22e13804d67514e6d2c511ddccc236f"
+    },
+    {
+      "exit": 0,
+      "command": "pnpm --filter @frade/metamodel-domain typecheck"
+    },
+    {
+      "exit": 0,
+      "command": "pnpm --filter @frade/metamodel-domain build"
+    },
+    {
+      "exit": 0,
+      "command": "node scripts/check-repo-traceability.mjs"
+    },
+    {
+      "exit": 0,
+      "command": "openspec validate frade-repo-core-universal-model --strict"
+    }
+  ],
+  "testedFiles": [
+    {
+      "sha256": "5efcf3bb57f31d81a4e54336d2903eb5b9cbc3b902ef22acd811f47631402f9d",
+      "path": "packages/metamodel-domain/tests/universal/quality-fixture.ts"
+    },
+    {
+      "sha256": "a5e7b99e0c62c19b505e45212b4d3f318442a42f12420d7554af9328aa3b4eb9",
+      "path": "packages/metamodel-domain/tests/universal/quality.test.ts"
+    },
+    {
+      "sha256": "0e6fca9ec28d70624a5eb586ee6f51fc5783065d3717ac0f12877de1769fbe8a",
+      "path": "packages/metamodel-domain/tests/universal/quality.feature"
+    },
+    {
+      "sha256": "0b2377a254dac8a3ecba28c4d177c276ba0762a8aea386f425c4cb10e1b1f863",
+      "path": "packages/metamodel-domain/tests/bdd/universal-quality.test.ts"
+    },
+    {
+      "sha256": "d4d9a76cc99f76ab63ddd2469165d65e13da017b0d7142c56b4949aed588f058",
+      "path": "packages/metamodel-domain/src/universal-quality.ts"
+    },
+    {
+      "sha256": "91ce3908bac28041cdcb44ac024f8721ab3365015babcf04d96f4ded8c29e5b8",
+      "path": "scripts/check-repo-traceability.mjs"
+    },
+    {
+      "sha256": "958733278c56c738d18cf372c9a85e427c9b4cf3fd86a9a844abf71c3083d743",
+      "path": "scripts/universal-traceability.mjs"
+    }
+  ]
+}

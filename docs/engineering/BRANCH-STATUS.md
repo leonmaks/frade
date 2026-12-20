@@ -1,5 +1,11 @@
 # Frade branch status
 
+## Universal Model Variant B attestation publication
+
+- Destination branch `codex/frade-repo-core-universal-model`. Original owner 7dc0096103c3cdb002dacf58efd0141296c81ede and scoped POST candidate d6de956e3503e2bfab60e9e20eec5682e392ab95. The repository checkout and raw histories remain at their original local locations.
+- Independent PRE/POST and architecture gate passed on the documented owner. The 63 traceability and 33 metamodel-domain checks are bound to that owner. This read-only publication contains the byte-matched adoption evidence. The historical external snapshot ancestry stays local.
+- [Publication and scope](../../openspec/changes/frade-repo-core-universal-model/evidence/input-isolation-adoption/PUBLICATION.md). Capacity Large is still NOT_ACCEPTED.
+
 ## Variant B external-data isolation publication
 
 - This commit publishes only the completed isolation change and its archive. Source checkpoint 7b97935bd860f2e414c7250f5e7ec5850b2f0b0b, first-party implementation baseline 341a58f447b124c848c3dd5b10925a72d3c77eac, remote base 307ae004eb1e6293b60505ef82498f268cf2cd63.

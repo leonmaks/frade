@@ -1,0 +1,388 @@
+TAP version 13
+# Subtest: universal trace requires one actual sibling consumer
+ok 1 - universal trace requires one actual sibling consumer
+  ---
+  duration_ms: 15.8527
+  type: 'test'
+  ...
+# Subtest: universal trace rejects missing sibling consumer
+ok 2 - universal trace rejects missing sibling consumer
+  ---
+  duration_ms: 0.6247
+  type: 'test'
+  ...
+# Subtest: universal trace rejects ambiguous sibling consumers
+ok 3 - universal trace rejects ambiguous sibling consumers
+  ---
+  duration_ms: 3.4667
+  type: 'test'
+  ...
+# Subtest: universal trace links the actual expanded case to an awaited assertion-bearing consumer
+ok 4 - universal trace links the actual expanded case to an awaited assertion-bearing consumer
+  ---
+  duration_ms: 12.017
+  type: 'test'
+  ...
+# Subtest: universal trace rejects an assertion in a function* step
+ok 5 - universal trace rejects an assertion in a function* step
+  ---
+  duration_ms: 3.8083
+  type: 'test'
+  ...
+# Subtest: universal trace rejects a function* step before an ordinary assertion
+ok 6 - universal trace rejects a function* step before an ordinary assertion
+  ---
+  duration_ms: 8.4976
+  type: 'test'
+  ...
+# Subtest: universal trace rejects an assertion in a async function* step
+ok 7 - universal trace rejects an assertion in a async function* step
+  ---
+  duration_ms: 2.3669
+  type: 'test'
+  ...
+# Subtest: universal trace rejects a async function* step before an ordinary assertion
+ok 8 - universal trace rejects a async function* step before an ordinary assertion
+  ---
+  duration_ms: 2.0719
+  type: 'test'
+  ...
+# Subtest: universal trace rejects bare expect
+ok 9 - universal trace rejects bare expect
+  ---
+  duration_ms: 1.8849
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional logical and matcher
+ok 10 - universal trace rejects conditional logical and matcher
+  ---
+  duration_ms: 2.0327
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional logical or matcher
+ok 11 - universal trace rejects conditional logical or matcher
+  ---
+  duration_ms: 2.6273
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional ternary matcher
+ok 12 - universal trace rejects conditional ternary matcher
+  ---
+  duration_ms: 1.8239
+  type: 'test'
+  ...
+# Subtest: universal trace rejects matcher reference
+ok 13 - universal trace rejects matcher reference
+  ---
+  duration_ms: 1.2081
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unawaited async matcher
+ok 14 - universal trace rejects unawaited async matcher
+  ---
+  duration_ms: 1.2662
+  type: 'test'
+  ...
+# Subtest: universal trace rejects optional matcher
+ok 15 - universal trace rejects optional matcher
+  ---
+  duration_ms: 1.3834
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unknown requirement
+ok 16 - universal trace rejects unknown requirement
+  ---
+  duration_ms: 0.3526
+  type: 'test'
+  ...
+# Subtest: universal trace rejects malformed requirement
+ok 17 - universal trace rejects malformed requirement
+  ---
+  duration_ms: 0.3126
+  type: 'test'
+  ...
+# Subtest: universal trace rejects mixed family
+ok 18 - universal trace rejects mixed family
+  ---
+  duration_ms: 0.2733
+  type: 'test'
+  ...
+# Subtest: universal trace rejects empty feature
+ok 19 - universal trace rejects empty feature
+  ---
+  duration_ms: 0.1514
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unexpanded outline
+ok 20 - universal trace rejects unexpanded outline
+  ---
+  duration_ms: 0.3369
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unsupported child
+ok 21 - universal trace rejects unsupported child
+  ---
+  duration_ms: 0.5846
+  type: 'test'
+  ...
+# Subtest: universal trace rejects duplicate cases
+ok 22 - universal trace rejects duplicate cases
+  ---
+  duration_ms: 0.4659
+  type: 'test'
+  ...
+# Subtest: universal trace rejects wrong feature URL
+ok 23 - universal trace rejects wrong feature URL
+  ---
+  duration_ms: 1.1183
+  type: 'test'
+  ...
+# Subtest: universal trace rejects disconnected URL
+ok 24 - universal trace rejects disconnected URL
+  ---
+  duration_ms: 1.5377
+  type: 'test'
+  ...
+# Subtest: universal trace rejects wrong runner import
+ok 25 - universal trace rejects wrong runner import
+  ---
+  duration_ms: 1.1823
+  type: 'test'
+  ...
+# Subtest: universal trace rejects wrong test import
+ok 26 - universal trace rejects wrong test import
+  ---
+  duration_ms: 0.8204
+  type: 'test'
+  ...
+# Subtest: universal trace rejects shadowed runner
+ok 27 - universal trace rejects shadowed runner
+  ---
+  duration_ms: 1.0979
+  type: 'test'
+  ...
+# Subtest: universal trace rejects shadowed case
+ok 28 - universal trace rejects shadowed case
+  ---
+  duration_ms: 2.2496
+  type: 'test'
+  ...
+# Subtest: universal trace rejects shadowed step bindings
+ok 29 - universal trace rejects shadowed step bindings
+  ---
+  duration_ms: 1.4989
+  type: 'test'
+  ...
+# Subtest: universal trace rejects mutated step bindings
+ok 30 - universal trace rejects mutated step bindings
+  ---
+  duration_ms: 2.3238
+  type: 'test'
+  ...
+# Subtest: universal trace rejects aliased step bindings
+ok 31 - universal trace rejects aliased step bindings
+  ---
+  duration_ms: 1.215
+  type: 'test'
+  ...
+# Subtest: universal trace rejects filtered cases
+ok 32 - universal trace rejects filtered cases
+  ---
+  duration_ms: 1.6034
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional registration
+ok 33 - universal trace rejects conditional registration
+  ---
+  duration_ms: 2.1567
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional ancestor
+ok 34 - universal trace rejects conditional ancestor
+  ---
+  duration_ms: 1.7062
+  type: 'test'
+  ...
+# Subtest: universal trace rejects skipped ancestor
+ok 35 - universal trace rejects skipped ancestor
+  ---
+  duration_ms: 1.2331
+  type: 'test'
+  ...
+# Subtest: universal trace rejects focused registration
+ok 36 - universal trace rejects focused registration
+  ---
+  duration_ms: 1.136
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unawaited runner
+ok 37 - universal trace rejects unawaited runner
+  ---
+  duration_ms: 1.3754
+  type: 'test'
+  ...
+# Subtest: universal trace rejects dead awaited runner
+ok 38 - universal trace rejects dead awaited runner
+  ---
+  duration_ms: 1.0688
+  type: 'test'
+  ...
+# Subtest: universal trace rejects early return
+ok 39 - universal trace rejects early return
+  ---
+  duration_ms: 1.1364
+  type: 'test'
+  ...
+# Subtest: universal trace rejects swallowed rejection
+ok 40 - universal trace rejects swallowed rejection
+  ---
+  duration_ms: 1.5406
+  type: 'test'
+  ...
+# Subtest: universal trace rejects finally return
+ok 41 - universal trace rejects finally return
+  ---
+  duration_ms: 1.2554
+  type: 'test'
+  ...
+# Subtest: universal trace rejects dead assertion
+ok 42 - universal trace rejects dead assertion
+  ---
+  duration_ms: 1.332
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unrelated assertion
+ok 43 - universal trace rejects unrelated assertion
+  ---
+  duration_ms: 1.7615
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional dead assertion
+ok 44 - universal trace rejects conditional dead assertion
+  ---
+  duration_ms: 1.4178
+  type: 'test'
+  ...
+# Subtest: universal trace rejects missing binding
+ok 45 - universal trace rejects missing binding
+  ---
+  duration_ms: 1.6179
+  type: 'test'
+  ...
+# Subtest: universal trace rejects ambiguous binding
+ok 46 - universal trace rejects ambiguous binding
+  ---
+  duration_ms: 1.0235
+  type: 'test'
+  ...
+# Subtest: all current native and application universal consumers are discoverable without an allowlist
+ok 47 - all current native and application universal consumers are discoverable without an allowlist
+  ---
+  duration_ms: 87.5798
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-06 before dispatch
+ok 48 - parsed Examples reject @US-06 before dispatch
+  ---
+  duration_ms: 0.6696
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-06 during inspection
+ok 49 - parsed Examples reject @US-06 during inspection
+  ---
+  duration_ms: 0.3891
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @ZZ-999 before dispatch
+ok 50 - parsed Examples reject @ZZ-999 before dispatch
+  ---
+  duration_ms: 0.213
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @ZZ-999 during inspection
+ok 51 - parsed Examples reject @ZZ-999 during inspection
+  ---
+  duration_ms: 0.208
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @CORE-004 before dispatch
+ok 52 - parsed Examples reject @CORE-004 before dispatch
+  ---
+  duration_ms: 0.1968
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @CORE-004 during inspection
+ok 53 - parsed Examples reject @CORE-004 during inspection
+  ---
+  duration_ms: 0.1918
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-999 before dispatch
+ok 54 - parsed Examples reject @US-999 before dispatch
+  ---
+  duration_ms: 0.2561
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-999 during inspection
+ok 55 - parsed Examples reject @US-999 during inspection
+  ---
+  duration_ms: 0.3584
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-006 before dispatch
+ok 56 - parsed Examples reject @US-006 before dispatch
+  ---
+  duration_ms: 0.2802
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-006 during inspection
+ok 57 - parsed Examples reject @US-006 during inspection
+  ---
+  duration_ms: 0.2721
+  type: 'test'
+  ...
+# Subtest: legacy dispatch rejects a Universal requirement attached to Examples
+ok 58 - legacy dispatch rejects a Universal requirement attached to Examples
+  ---
+  duration_ms: 0.3391
+  type: 'test'
+  ...
+# Subtest: ordinary Examples annotations preserve Universal expansion and legacy dispatch
+ok 59 - ordinary Examples annotations preserve Universal expansion and legacy dispatch
+  ---
+  duration_ms: 2.058
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch stays legacy
+ok 60 - actual CORE dispatch stays legacy
+  ---
+  duration_ms: 5.4027
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch rejects additional @US-06 before classification
+ok 61 - actual CORE dispatch rejects additional @US-06 before classification
+  ---
+  duration_ms: 1.2288
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch rejects additional @ZZ-999 before classification
+ok 62 - actual CORE dispatch rejects additional @ZZ-999 before classification
+  ---
+  duration_ms: 1.2365
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch rejects additional @US-006 before classification
+ok 63 - actual CORE dispatch rejects additional @US-006 before classification
+  ---
+  duration_ms: 1.1547
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 825.6888

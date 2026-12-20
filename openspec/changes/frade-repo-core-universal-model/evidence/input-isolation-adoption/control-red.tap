@@ -1,0 +1,613 @@
+TAP version 13
+# Subtest: universal trace requires one actual sibling consumer
+ok 1 - universal trace requires one actual sibling consumer
+  ---
+  duration_ms: 16.8362
+  type: 'test'
+  ...
+# Subtest: universal trace rejects missing sibling consumer
+ok 2 - universal trace rejects missing sibling consumer
+  ---
+  duration_ms: 0.7065
+  type: 'test'
+  ...
+# Subtest: universal trace rejects ambiguous sibling consumers
+ok 3 - universal trace rejects ambiguous sibling consumers
+  ---
+  duration_ms: 4.7492
+  type: 'test'
+  ...
+# Subtest: universal trace links the actual expanded case to an awaited assertion-bearing consumer
+ok 4 - universal trace links the actual expanded case to an awaited assertion-bearing consumer
+  ---
+  duration_ms: 11.2474
+  type: 'test'
+  ...
+# Subtest: universal trace rejects an assertion in a function* step
+not ok 5 - universal trace rejects an assertion in a function* step
+  ---
+  duration_ms: 8.8318
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:90:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:95:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: universal trace rejects a function* step before an ordinary assertion
+not ok 6 - universal trace rejects a function* step before an ordinary assertion
+  ---
+  duration_ms: 2.5409
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:97:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:102:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: universal trace rejects an assertion in a async function* step
+not ok 7 - universal trace rejects an assertion in a async function* step
+  ---
+  duration_ms: 2.0176
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:90:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:95:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: universal trace rejects a async function* step before an ordinary assertion
+not ok 8 - universal trace rejects a async function* step before an ordinary assertion
+  ---
+  duration_ms: 1.6678
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:97:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:102:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: universal trace rejects bare expect
+ok 9 - universal trace rejects bare expect
+  ---
+  duration_ms: 1.3917
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional logical and matcher
+ok 10 - universal trace rejects conditional logical and matcher
+  ---
+  duration_ms: 1.7513
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional logical or matcher
+ok 11 - universal trace rejects conditional logical or matcher
+  ---
+  duration_ms: 1.5174
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional ternary matcher
+ok 12 - universal trace rejects conditional ternary matcher
+  ---
+  duration_ms: 1.4121
+  type: 'test'
+  ...
+# Subtest: universal trace rejects matcher reference
+ok 13 - universal trace rejects matcher reference
+  ---
+  duration_ms: 1.0647
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unawaited async matcher
+ok 14 - universal trace rejects unawaited async matcher
+  ---
+  duration_ms: 0.9732
+  type: 'test'
+  ...
+# Subtest: universal trace rejects optional matcher
+ok 15 - universal trace rejects optional matcher
+  ---
+  duration_ms: 1.1884
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unknown requirement
+ok 16 - universal trace rejects unknown requirement
+  ---
+  duration_ms: 0.2931
+  type: 'test'
+  ...
+# Subtest: universal trace rejects malformed requirement
+ok 17 - universal trace rejects malformed requirement
+  ---
+  duration_ms: 0.2727
+  type: 'test'
+  ...
+# Subtest: universal trace rejects mixed family
+ok 18 - universal trace rejects mixed family
+  ---
+  duration_ms: 0.232
+  type: 'test'
+  ...
+# Subtest: universal trace rejects empty feature
+ok 19 - universal trace rejects empty feature
+  ---
+  duration_ms: 0.1413
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unexpanded outline
+ok 20 - universal trace rejects unexpanded outline
+  ---
+  duration_ms: 0.2266
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unsupported child
+ok 21 - universal trace rejects unsupported child
+  ---
+  duration_ms: 0.527
+  type: 'test'
+  ...
+# Subtest: universal trace rejects duplicate cases
+ok 22 - universal trace rejects duplicate cases
+  ---
+  duration_ms: 0.3806
+  type: 'test'
+  ...
+# Subtest: universal trace rejects wrong feature URL
+ok 23 - universal trace rejects wrong feature URL
+  ---
+  duration_ms: 0.8986
+  type: 'test'
+  ...
+# Subtest: universal trace rejects disconnected URL
+ok 24 - universal trace rejects disconnected URL
+  ---
+  duration_ms: 1.3432
+  type: 'test'
+  ...
+# Subtest: universal trace rejects wrong runner import
+ok 25 - universal trace rejects wrong runner import
+  ---
+  duration_ms: 1.3472
+  type: 'test'
+  ...
+# Subtest: universal trace rejects wrong test import
+ok 26 - universal trace rejects wrong test import
+  ---
+  duration_ms: 0.6315
+  type: 'test'
+  ...
+# Subtest: universal trace rejects shadowed runner
+ok 27 - universal trace rejects shadowed runner
+  ---
+  duration_ms: 0.7308
+  type: 'test'
+  ...
+# Subtest: universal trace rejects shadowed case
+ok 28 - universal trace rejects shadowed case
+  ---
+  duration_ms: 0.9847
+  type: 'test'
+  ...
+# Subtest: universal trace rejects shadowed step bindings
+ok 29 - universal trace rejects shadowed step bindings
+  ---
+  duration_ms: 0.8793
+  type: 'test'
+  ...
+# Subtest: universal trace rejects mutated step bindings
+ok 30 - universal trace rejects mutated step bindings
+  ---
+  duration_ms: 1.2463
+  type: 'test'
+  ...
+# Subtest: universal trace rejects aliased step bindings
+ok 31 - universal trace rejects aliased step bindings
+  ---
+  duration_ms: 0.8431
+  type: 'test'
+  ...
+# Subtest: universal trace rejects filtered cases
+ok 32 - universal trace rejects filtered cases
+  ---
+  duration_ms: 1.2751
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional registration
+ok 33 - universal trace rejects conditional registration
+  ---
+  duration_ms: 2.0638
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional ancestor
+ok 34 - universal trace rejects conditional ancestor
+  ---
+  duration_ms: 0.8661
+  type: 'test'
+  ...
+# Subtest: universal trace rejects skipped ancestor
+ok 35 - universal trace rejects skipped ancestor
+  ---
+  duration_ms: 0.8712
+  type: 'test'
+  ...
+# Subtest: universal trace rejects focused registration
+ok 36 - universal trace rejects focused registration
+  ---
+  duration_ms: 0.7752
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unawaited runner
+ok 37 - universal trace rejects unawaited runner
+  ---
+  duration_ms: 0.7355
+  type: 'test'
+  ...
+# Subtest: universal trace rejects dead awaited runner
+ok 38 - universal trace rejects dead awaited runner
+  ---
+  duration_ms: 0.8581
+  type: 'test'
+  ...
+# Subtest: universal trace rejects early return
+ok 39 - universal trace rejects early return
+  ---
+  duration_ms: 0.8434
+  type: 'test'
+  ...
+# Subtest: universal trace rejects swallowed rejection
+ok 40 - universal trace rejects swallowed rejection
+  ---
+  duration_ms: 1.0212
+  type: 'test'
+  ...
+# Subtest: universal trace rejects finally return
+ok 41 - universal trace rejects finally return
+  ---
+  duration_ms: 1.058
+  type: 'test'
+  ...
+# Subtest: universal trace rejects dead assertion
+ok 42 - universal trace rejects dead assertion
+  ---
+  duration_ms: 1.1922
+  type: 'test'
+  ...
+# Subtest: universal trace rejects unrelated assertion
+ok 43 - universal trace rejects unrelated assertion
+  ---
+  duration_ms: 1.5163
+  type: 'test'
+  ...
+# Subtest: universal trace rejects conditional dead assertion
+ok 44 - universal trace rejects conditional dead assertion
+  ---
+  duration_ms: 1.1112
+  type: 'test'
+  ...
+# Subtest: universal trace rejects missing binding
+ok 45 - universal trace rejects missing binding
+  ---
+  duration_ms: 0.9903
+  type: 'test'
+  ...
+# Subtest: universal trace rejects ambiguous binding
+ok 46 - universal trace rejects ambiguous binding
+  ---
+  duration_ms: 1.1949
+  type: 'test'
+  ...
+# Subtest: all current native and application universal consumers are discoverable without an allowlist
+ok 47 - all current native and application universal consumers are discoverable without an allowlist
+  ---
+  duration_ms: 94.9916
+  type: 'test'
+  ...
+# Subtest: parsed Examples reject @US-06 before dispatch
+not ok 48 - parsed Examples reject @US-06 before dispatch
+  ---
+  duration_ms: 0.623
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:349:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:350:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @US-06 during inspection
+not ok 49 - parsed Examples reject @US-06 during inspection
+  ---
+  duration_ms: 1.3855
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:352:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:353:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @ZZ-999 before dispatch
+not ok 50 - parsed Examples reject @ZZ-999 before dispatch
+  ---
+  duration_ms: 0.3663
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:349:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:350:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @ZZ-999 during inspection
+not ok 51 - parsed Examples reject @ZZ-999 during inspection
+  ---
+  duration_ms: 1.1971
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:352:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:353:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @CORE-004 before dispatch
+not ok 52 - parsed Examples reject @CORE-004 before dispatch
+  ---
+  duration_ms: 0.3625
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:349:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:350:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @CORE-004 during inspection
+not ok 53 - parsed Examples reject @CORE-004 during inspection
+  ---
+  duration_ms: 1.0997
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:352:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:353:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @US-999 before dispatch
+not ok 54 - parsed Examples reject @US-999 before dispatch
+  ---
+  duration_ms: 0.2891
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:349:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:350:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @US-999 during inspection
+not ok 55 - parsed Examples reject @US-999 during inspection
+  ---
+  duration_ms: 1.0532
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:352:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:353:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @US-006 before dispatch
+not ok 56 - parsed Examples reject @US-006 before dispatch
+  ---
+  duration_ms: 0.279
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:349:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:350:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: parsed Examples reject @US-006 during inspection
+not ok 57 - parsed Examples reject @US-006 during inspection
+  ---
+  duration_ms: 0.9313
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:352:3'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:353:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: legacy dispatch rejects a Universal requirement attached to Examples
+not ok 58 - legacy dispatch rejects a Universal requirement attached to Examples
+  ---
+  duration_ms: 0.3642
+  type: 'test'
+  location: 'E:\\dev\\codex\\frade\\.worktrees\\repo-core-universal\\tests\\contract\\universal-traceability.test.mjs:357:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/dev/codex/frade/.worktrees/repo-core-universal/tests/contract/universal-traceability.test.mjs:358:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1325:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+    Test.postRun (node:internal/test_runner/test:1465:19)
+    Test.run (node:internal/test_runner/test:1390:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+# Subtest: ordinary Examples annotations preserve Universal expansion and legacy dispatch
+ok 59 - ordinary Examples annotations preserve Universal expansion and legacy dispatch
+  ---
+  duration_ms: 1.4396
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch stays legacy
+ok 60 - actual CORE dispatch stays legacy
+  ---
+  duration_ms: 10.2342
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch rejects additional @US-06 before classification
+ok 61 - actual CORE dispatch rejects additional @US-06 before classification
+  ---
+  duration_ms: 1.2694
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch rejects additional @ZZ-999 before classification
+ok 62 - actual CORE dispatch rejects additional @ZZ-999 before classification
+  ---
+  duration_ms: 1.1999
+  type: 'test'
+  ...
+# Subtest: actual CORE dispatch rejects additional @US-006 before classification
+ok 63 - actual CORE dispatch rejects additional @US-006 before classification
+  ---
+  duration_ms: 0.9141
+  type: 'test'
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 48
+# fail 15
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 797.5569
