@@ -1,0 +1,195 @@
+name: Release verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full commit SHA of the selected release branch
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_CANDIDATE: ${{ inputs.candidate }}
+
+jobs:
+  input:
+    name: Validate release input
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject a candidate that differs from the dispatched branch
+        shell: bash
+        run: |
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/* ]]
+          [[ "$RELEASE_CANDIDATE" =~ ^[0-9a-f]{40}$ && "$RELEASE_CANDIDATE" == "$GITHUB_SHA" ]]
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/ci/workflows.mjs release-input
+
+  linux:
+    name: Full release checks (Linux)
+    needs: input
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Execute the Linux release inventory
+        env:
+          FRADE_KA_DATA_ROOT: ${{ vars.FRADE_KA_LINUX_DATA_ROOT }}
+          FRADE_KA_META_ROOT: ${{ vars.FRADE_KA_LINUX_META_ROOT }}
+        run: node scripts/ci/workflows.mjs release linux "$RUNNER_TEMP/frade-release-linux"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-linux-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-release-linux
+          if-no-files-found: warn
+
+  windows:
+    name: Full release checks (Windows)
+    needs: input
+    runs-on: windows-latest
+    steps:
+      - name: Prepare Windows checkout diagnostics
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diagnostics = Join-Path $env:RUNNER_TEMP 'frade-windows-checkout'
+          New-Item -ItemType Directory -Path $diagnostics -Force | Out-Null
+          $git = Get-Command git -CommandType Application | Select-Object -First 1
+          $gitVersion = & $git.Source --version
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to identify Git for Windows' }
+          @{
+            candidate = $env:GITHUB_SHA
+            runnerOS = $env:RUNNER_OS
+            image = $env:ImageOS
+            imageVersion = $env:ImageVersion
+            osVersion = [Environment]::OSVersion.VersionString
+            git = $git.Source
+            gitVersion = $gitVersion
+            workspaceLength = $env:GITHUB_WORKSPACE.Length
+            longPathsEnabled = (Get-ItemPropertyValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -ErrorAction SilentlyContinue)
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnostics 'pre-checkout.json') -Encoding utf8
+          $config = Join-Path $env:RUNNER_TEMP 'frade-checkout.gitconfig'
+          @('[core]', '  longpaths = true') | Set-Content -LiteralPath $config -Encoding utf8
+          # A file is needed by Git for Windows during early path handling.
+          $env:GIT_CONFIG_GLOBAL = $config
+          $effective = & $git.Source config --show-scope --show-origin --get core.longpaths
+          if ($LASTEXITCODE -ne 0 -or $effective -notmatch '\btrue$') {
+            throw 'Windows checkout config did not enable core.longpaths'
+          }
+          $effective | Set-Content -LiteralPath (Join-Path $diagnostics 'effective-config.txt') -Encoding utf8
+      - uses: actions/checkout@v4
+        id: windows-checkout
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+        env:
+          GIT_CONFIG_GLOBAL: ${{ runner.temp }}/frade-checkout.gitconfig
+      - name: Record and verify Windows checkout
+        if: always()
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.windows-checkout.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diagnostics = Join-Path $env:RUNNER_TEMP 'frade-windows-checkout'
+          New-Item -ItemType Directory -Path $diagnostics -Force | Out-Null
+          @{
+            candidate = $env:GITHUB_SHA
+            checkoutOutcome = $env:CHECKOUT_OUTCOME
+            checkoutStep = 'windows-checkout'
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnostics 'checkout-outcome.json') -Encoding utf8
+          if ($env:CHECKOUT_OUTCOME -ne 'success') { return }
+          $env:GIT_CONFIG_GLOBAL = Join-Path $env:RUNNER_TEMP 'frade-checkout.gitconfig'
+          $head = git -C $env:GITHUB_WORKSPACE rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw 'Windows checkout candidate mismatch' }
+          $tree = git -C $env:GITHUB_WORKSPACE rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to identify Windows checkout tree' }
+          git -C $env:GITHUB_WORKSPACE --no-optional-locks -c core.fsmonitor=false diff --cached --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { throw 'Windows checkout index differs from the candidate tree' }
+          git -C $env:GITHUB_WORKSPACE --no-optional-locks -c core.fsmonitor=false diff --exit-code --
+          if ($LASTEXITCODE -ne 0) { throw 'Windows checkout files differ from the candidate' }
+          @{
+            candidate = $head
+            tree = $tree
+            indexMatches = $true
+            trackedFilesMatch = $true
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnostics 'checkout-tree.json') -Encoding utf8
+      - name: Upload Windows checkout diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-checkout-diagnostics-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-windows-checkout
+          if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Execute the Windows release inventory
+        shell: pwsh
+        env:
+          FRADE_KA_DATA_ROOT: ${{ vars.FRADE_KA_WINDOWS_DATA_ROOT }}
+          FRADE_KA_META_ROOT: ${{ vars.FRADE_KA_WINDOWS_META_ROOT }}
+          GIT_CONFIG_GLOBAL: ${{ runner.temp }}/frade-checkout.gitconfig
+        run: node scripts/ci/workflows.mjs release windows "$env:RUNNER_TEMP/frade-release-windows"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-windows-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-release-windows
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-browser-diagnostics-${{ github.run_attempt }}
+          path: |
+            packages/draw/test-results/
+            apps/desktop/test-results/
+          if-no-files-found: ignore
+
+  readiness:
+    name: Release readiness
+    needs: [input, linux, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.input.result == 'success' }}
+        with:
+          pattern: release-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-results
+      - name: Verify all required release outcomes
+        env:
+          INPUT_JOB: ${{ needs.input.result }}
+          LINUX_JOB: ${{ needs.linux.result }}
+          WINDOWS_JOB: ${{ needs.windows.result }}
+          RESULT_DIR: ${{ runner.temp }}/frade-results
+        run: node scripts/ci/workflows.mjs coordinate release "$RESULT_DIR"

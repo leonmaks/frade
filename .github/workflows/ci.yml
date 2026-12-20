@@ -4,70 +4,199 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  foundation:
+  plan:
+    name: Select affected checks
+    runs-on: ubuntu-latest
+    outputs:
+      linux: ${{ steps.route.outputs.linux }}
+      windows: ${{ steps.route.outputs.windows }}
+      windows_tasks: ${{ steps.route.outputs.windows_tasks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install selector prerequisite
+        run: node scripts/ci/workflows.mjs bootstrap-selector
+      - name: Plan for the exact event
+        id: route
+        run: node scripts/ci/workflows.mjs plan "$RUNNER_TEMP/frade-development-plan"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: development-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-development-plan/plan.json
+          if-no-files-found: error
+
+  linux:
+    name: Affected checks (Linux)
+    needs: plan
+    if: ${{ needs.plan.outputs.linux == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
         with:
-          version: 12.6.0
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: git diff --exit-code -- pnpm-lock.yaml
-      - run: pnpm check
+          node-version: '24'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: development-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-development-plan
+      - name: Execute Linux selections
+        run: node scripts/ci/workflows.mjs execute linux "$RUNNER_TEMP/frade-development-linux" "$RUNNER_TEMP/frade-development-plan/plan.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-linux-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-development-linux
+          if-no-files-found: warn
 
-  draw-chromium-windows:
+  windows:
+    name: Affected checks (Windows)
+    needs: plan
+    if: ${{ needs.plan.outputs.windows == 'true' }}
     runs-on: windows-latest
     steps:
+      - name: Prepare Windows checkout diagnostics
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diagnostics = Join-Path $env:RUNNER_TEMP 'frade-windows-checkout'
+          New-Item -ItemType Directory -Path $diagnostics -Force | Out-Null
+          $git = Get-Command git -CommandType Application | Select-Object -First 1
+          $gitVersion = & $git.Source --version
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to identify Git for Windows' }
+          @{
+            candidate = $env:GITHUB_SHA
+            runnerOS = $env:RUNNER_OS
+            image = $env:ImageOS
+            imageVersion = $env:ImageVersion
+            osVersion = [Environment]::OSVersion.VersionString
+            git = $git.Source
+            gitVersion = $gitVersion
+            workspaceLength = $env:GITHUB_WORKSPACE.Length
+            longPathsEnabled = (Get-ItemPropertyValue -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -ErrorAction SilentlyContinue)
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnostics 'pre-checkout.json') -Encoding utf8
+          $config = Join-Path $env:RUNNER_TEMP 'frade-checkout.gitconfig'
+          @('[core]', '  longpaths = true') | Set-Content -LiteralPath $config -Encoding utf8
+          # A file is needed by Git for Windows during early path handling.
+          $env:GIT_CONFIG_GLOBAL = $config
+          $effective = & $git.Source config --show-scope --show-origin --get core.longpaths
+          if ($LASTEXITCODE -ne 0 -or $effective -notmatch '\btrue$') {
+            throw 'Windows checkout config did not enable core.longpaths'
+          }
+          $effective | Set-Content -LiteralPath (Join-Path $diagnostics 'effective-config.txt') -Encoding utf8
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+        id: windows-checkout
         with:
-          version: 12.6.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @frade/draw exec playwright install chromium
-      - name: UI fresh-checkout byte preservation
-        run: pnpm ui:checkout:check
-      - run: pnpm test:e2e
-      - name: Standalone UI token cascade
-        run: pnpm --filter @frade/desktop exec playwright test tests/e2e/ui-contract-token-cascade.spec.ts
-      - run: pnpm test:desktop
-      - name: Upload Playwright failure evidence
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: draw-playwright-windows
-          if-no-files-found: ignore
-          path: |
-            packages/draw/test-results/
-            packages/draw/playwright-report/
-            apps/desktop/test-results/
-            apps/desktop/playwright-report/
-
-  ui-compliance:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 12.6.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: git diff --exit-code -- pnpm-lock.yaml
-      - run: pnpm ui:compliance > ui-compliance.log 2>&1
-      - name: Upload UI compliance evidence
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+        env:
+          GIT_CONFIG_GLOBAL: ${{ runner.temp }}/frade-checkout.gitconfig
+      - name: Record and verify Windows checkout
+        if: always()
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        env:
+          CHECKOUT_OUTCOME: ${{ steps.windows-checkout.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diagnostics = Join-Path $env:RUNNER_TEMP 'frade-windows-checkout'
+          New-Item -ItemType Directory -Path $diagnostics -Force | Out-Null
+          @{
+            candidate = $env:GITHUB_SHA
+            checkoutOutcome = $env:CHECKOUT_OUTCOME
+            checkoutStep = 'windows-checkout'
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnostics 'checkout-outcome.json') -Encoding utf8
+          if ($env:CHECKOUT_OUTCOME -ne 'success') { return }
+          $env:GIT_CONFIG_GLOBAL = Join-Path $env:RUNNER_TEMP 'frade-checkout.gitconfig'
+          $head = git -C $env:GITHUB_WORKSPACE rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw 'Windows checkout candidate mismatch' }
+          $tree = git -C $env:GITHUB_WORKSPACE rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to identify Windows checkout tree' }
+          git -C $env:GITHUB_WORKSPACE --no-optional-locks -c core.fsmonitor=false diff --cached --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { throw 'Windows checkout index differs from the candidate tree' }
+          git -C $env:GITHUB_WORKSPACE --no-optional-locks -c core.fsmonitor=false diff --exit-code --
+          if ($LASTEXITCODE -ne 0) { throw 'Windows checkout files differ from the candidate' }
+          @{
+            candidate = $head
+            tree = $tree
+            indexMatches = $true
+            trackedFilesMatch = $true
+          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnostics 'checkout-tree.json') -Encoding utf8
+      - name: Upload Windows checkout diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ui-compliance
-          path: ui-compliance.log
+          name: development-checkout-diagnostics-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-windows-checkout
+          if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - if: ${{ needs.plan.outputs.windows_tasks == 'true' }}
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: development-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-development-plan
+      - name: Execute Windows selections
+        shell: pwsh
+        env:
+          GIT_CONFIG_GLOBAL: ${{ runner.temp }}/frade-checkout.gitconfig
+        run: node scripts/ci/workflows.mjs execute windows "$env:RUNNER_TEMP/frade-development-windows" "$env:RUNNER_TEMP/frade-development-plan/plan.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-windows-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-development-windows
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: development-browser-diagnostics-${{ github.run_attempt }}
+          path: |
+            packages/draw/test-results/
+            apps/desktop/test-results/
+          if-no-files-found: ignore
+
+  coordinator:
+    name: CI result
+    needs: [plan, linux, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        if: ${{ needs.plan.result == 'success' }}
+        with:
+          pattern: development-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/frade-results
+      - name: Verify all required development outcomes
+        env:
+          PLAN_JOB: ${{ needs.plan.result }}
+          LINUX_JOB: ${{ needs.linux.result }}
+          WINDOWS_JOB: ${{ needs.windows.result }}
+          RESULT_DIR: ${{ runner.temp }}/frade-results
+        run: node scripts/ci/workflows.mjs coordinate development "$RESULT_DIR"

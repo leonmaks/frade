@@ -49,9 +49,57 @@ Browser and visual failures SHALL retain sufficient artifacts to diagnose the gr
 
 ### Requirement: Clean-environment CI
 
-Continuous integration SHALL install from the committed lockfile and run foundation verification on a clean supported environment. CI MUST reject uncommitted lockfile drift and MUST report incompatible runtime or native prerequisites explicitly.
+Continuous integration SHALL check out the exact candidate and install from its committed lockfile in a clean supported environment. CI MUST reject lockfile drift and report checkout, runtime, installation, and native prerequisite failures explicitly. Branch pushes and pull requests SHALL run checks scoped to affected packages and contracts. Complete workspace verification SHALL run only for an explicitly selected release candidate.
 
 #### Scenario: Verify a proposed change in CI
 
-- **WHEN** a change is submitted to the repository
-- **THEN** CI performs a frozen installation followed by the documented foundation verification gates and prevents success when a required gate fails
+- **WHEN** a branch push or pull request presents an identifiable candidate and comparison base
+- **THEN** CI records those revisions, performs a frozen installation where needed, and runs the selected package, regression, consumer, and boundary checks
+- **AND** the development result fails if any selected check fails, is cancelled, or leaves required evidence missing
+
+#### Scenario: Verify a change without package test impact
+
+- **WHEN** comparison proves that the change affects only documentation, specifications, or evidence with no package test impact
+- **THEN** CI runs applicable document or specification checks and records why no package tests are required
+
+### Requirement: Auditable development CI scope
+
+Development CI SHALL record changed paths, their package or contract owners, and explicit test targets with reasons. Scope MUST be derived from the event revisions, both sides of renames, and applicable workspace, dependency, and consumer contracts. Supplier packages MAY be built when their artifacts are required. Development CI MUST NOT invoke unfiltered workspace tests or full application regressions.
+
+#### Scenario: Verify a public contract or dependency change
+
+- **WHEN** a change alters a public contract or the resolved dependency graph of one or more packages
+- **THEN** CI selects the affected package checks and the relevant consumer or boundary scenarios, and records the evidence for each selection
+
+#### Scenario: Reject an unresolved scope
+
+- **WHEN** a comparison revision, path owner, or applicable test selection cannot be established
+- **THEN** the development result fails with the unresolved inputs and does not report an empty or successful selection
+
+### Requirement: Explicit full release verification
+
+Full release CI SHALL require an explicit release invocation identifying an immutable candidate commit. It MUST cover all packages and applications, including cross-package integration, end-to-end, visual, build, and architecture checks. Failed, skipped, or missing mandatory release evidence MUST block release readiness.
+
+#### Scenario: Verify the selected release candidate
+
+- **WHEN** an authorized release operator requests verification of an immutable candidate commit
+- **THEN** CI checks out and verifies that commit, runs the complete release inventory, and reports the result of every mandatory check against that commit
+
+#### Scenario: Process a normal push or pull request
+
+- **WHEN** GitHub processes a normal push or pull request
+- **THEN** it starts no full release verification
+
+### Requirement: Diagnosable Windows checkout
+
+Windows CI SHALL verify the complete candidate tree with its historical evidence and distinguish checkout failures from subsequent installation and test failures. Checkout diagnostics SHALL remain available when checkout fails before dependency installation.
+
+#### Scenario: Verify a candidate containing long evidence paths
+
+- **WHEN** a Windows job checks out a candidate containing historical evidence under long paths
+- **THEN** the expected tracked tree is available and the job records the candidate, effective checkout configuration, and checkout result
+
+#### Scenario: Report a checkout failure
+
+- **WHEN** checkout fails on Windows
+- **THEN** CI retains the checkout stage and actionable path diagnostics and treats the package checks as unexecuted

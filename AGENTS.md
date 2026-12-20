@@ -592,3 +592,43 @@ reason to continue an inferior strategy.
 Apply this analysis proportionately: routine low-impact edits do not require a
 large planning ceremony. Do not request another approval for actions the user
 has already authorized.
+
+---
+
+## 23. Package isolation during development and full release testing
+
+User decision, 2026-12-12. This rule applies to every Frade package, application,
+feature branch and worktree. It governs the scope of required tests, including
+the regression suite in section 5 and the general checks in section 18.
+
+### Package development
+
+- Keep each package isolated. For each feature, fix or incremental checkpoint,
+  identify the changed package, behavior, public contracts and affected paths.
+  Run only tests directly related to those changes and their impact on that
+  package. Include its relevant regression, boundary and consumer tests.
+- Select an explicit package and test files or cases. Run the package's entire
+  suite only if its full behavior is affected. Scope lint, type checks, builds
+  and formatting to the affected package and its own integration edits.
+- Use public dependency contracts and required build artifacts. Dependencies,
+  shared manifests, lockfiles, historical inventories and common Git ancestry
+  do not justify running other packages' test suites.
+- Keep integration checks with the affected consumer. Record unrelated failures
+  for their owners. Do not repair another package's tests, code, selectors,
+  fixtures, baselines or evidence in a package development branch.
+- Do not run full application regressions, unfiltered workspace tests or
+  `pnpm check:all` during package development. A normal push, pull request,
+  numbered checkpoint or local build is not a release.
+
+### Whole-application release
+
+Only when assembling a Frade release, run the complete test suites of **all**
+packages and applications on the release candidate, including cross-package
+integration, end-to-end, visual, build and architecture checks. Use the full
+workspace commands and any required suites they do not cover. A package PASS
+cannot replace release evidence. Missing or failed mandatory checks block release.
+
+This section supersedes broader testing instructions for package development.
+Keep OpenSpec, independent reviews, STOP conditions, test integrity and evidence
+requirements for the applicable scope. Record the selected tests and why they
+cover the change. Preserve prior failures and interrupted runs.
