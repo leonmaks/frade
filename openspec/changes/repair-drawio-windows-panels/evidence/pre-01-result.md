@@ -1,0 +1,13 @@
+PRE is not ready: the plan leaves an applicable provenance-control change unresolved.
+
+1. **Blocking: origin preservation needs a concrete plan.** `packages/ui-workspace/tests/ui-contract/drawing-pages-origin.ts` recognizes the E2E file’s current canonical SHA-256, `5ec0f366…692ad`, in `recoverThemeSourceBeforeVariantB`. Planned reference edits leave that recognized source and encounter `readStagingRefusalOrigin`’s `ADOPTED_SOURCE_HASH` guard. The bridge also appears in `drawingPagesOriginScope`; its pinned adoption manifest must be supplied to establish the exact bridge obligation. Merely promising “applicable … origin controls” does not resolve this.
+
+   Plan a narrowly scoped, branch-local adoption that pins the final files and reverses only reviewed panel hunks to the exact baseline before replaying the existing origin chain. Preserve historical manifests, source snapshots, pins and reports. Require positive baseline/final checks and negatives rejecting extra mutations, wrong predecessors and scope escapes. Keep unknown drift failing. Include the relevant manifests, control implementation and tests in renewed PRE. This requires neither changing Variant B’s publication profile nor publishing this branch.
+
+2. **Make regression execution exact.** The fixtures launch `out/main/index.cjs`, so build the exact baseline before the five representative RED cases, or establish equivalent artifact provenance. Record executable commands and selectors proving precisely 30 cases: both UPPER-017 families, UPPER-018, LOWER-matrix and UPPER-031, each across three modes × two densities, using the existing single worker. RED must precede production and oracle edits; final evidence must bind rebuilt product bytes and final test/control bytes. Name the affected unit, consumer, origin, asset, boundary, lint and build/typecheck checks explicitly.
+
+The remaining direction is sound. The quoted user approval semantically authorizes `gpt-6.1-sol / high` for PRE/POST and the extracted local panel scope. Pinned Draw.io Light supersedes old editor palette/density expectations while accessibility remains mandatory. Preserve complete independent contour/channel checks, actual raster contrast, composition guards and negative controls; admit transparency only through proven clear intermediaries to opaque backing. Keep leases, resource identities, actions, keyboard/modal restoration, accessible targets and persisted semantics intact. Historical failures and outstanding human visual acceptance remain open evidence.
+
+Packet hashes matched, and the historical five-failure artifacts were inspected. No new runtime tests were executed.
+
+GATE_STATUS: FAIL
