@@ -17,5 +17,5 @@
 
 - [x] 3.1 Run focused tests, static checks and OpenSpec verification.
 - [x] 3.2 Run and validate a fresh complete clean runtime profile on the exact candidate.
-- [ ] 3.3 Receive confined POST and pass the read-only architecture gate.
+- [x] 3.3 Receive confined POST and pass the read-only architecture gate.
 - [ ] 3.4 Publish the scoped repair and verify successful CI jobs on both exact SHAs.
