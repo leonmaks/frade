@@ -6,7 +6,7 @@ The local candidate is on `codex/drawio-windows-panels`. The original Windows ba
 
 | Dimension | Evidence |
 |---|---|
-| Completeness | The four implementation and runtime verification tasks are complete. Existing capability requirements apply. The schema deliberately skips new spec deltas. POST and the final record follow this verification. |
+| Completeness | The local implementation, runtime verification, POST and checkpoint tasks are complete. Existing capability requirements apply. The schema deliberately skips new spec deltas. |
 | Correctness | All 30 scenarios passed on the exact built candidate. Six lower scenarios passed again with the added state checks. Byte-for-byte equivalence establishes the remaining 24 against the same source and binary. |
 | Coherence | Presentation changes live in the Desktop Draw.io bridge and its raster reference. Exact predecessor recovery lives with the historical origin consumer. The routing engine, vendor resources and publication controls stay outside the implementation diff. |
 
@@ -34,4 +34,4 @@ The local candidate is on `codex/drawio-windows-panels`. The original Windows ba
 
 ## Release and visual state
 
-This report covers the isolated Desktop change and its provenance consumer. Human visual acceptance, publication-profile reattestation and publication are outside the current checkpoint. POST-01 recorded the missing state evidence. POST-02 is pending with the six supplemental results.
+This report covers the isolated Desktop change and its provenance consumer. Human visual acceptance, publication-profile reattestation and publication are outside the current checkpoint. POST-01 recorded the missing state evidence. The revised tests and source bindings passed POST-02 on `166316615` with unchanged candidate and packet. [Architecture verdict](evidence/post-02-result.md) · [Review provenance](evidence/post-02-provenance.json)
