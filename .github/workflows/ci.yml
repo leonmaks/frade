@@ -43,7 +43,13 @@ jobs:
       - run: pnpm test:e2e
       - name: Standalone UI token cascade
         run: pnpm --filter @frade/desktop exec playwright test tests/e2e/ui-contract-token-cascade.spec.ts
-      - run: pnpm test:desktop
+      - name: Run pnpm test:desktop
+        run: |
+          $desktopTemp = node -p "require('node:fs').realpathSync.native(require('node:os').tmpdir())"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:TEMP = $desktopTemp
+          $env:TMP = $desktopTemp
+          pnpm test:desktop
       - name: Upload Playwright failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
