@@ -430,6 +430,9 @@ export function drawioThemeBridge(parentOrigin: string): () => void {
       ' .geButton{color:inherit!important;opacity:1!important;filter:none!important;}' +
       lower +
       ' .geButton::before{content:"";display:inline-block;width:16px;height:16px;flex-shrink:0;mask-image:var(--frade-lower-icon-image);mask-size:contain;mask-repeat:no-repeat;mask-position:center;background-color:currentColor;forced-color-adjust:none;}' +
+      // The active page options SVG already has padding in its intrinsic bounds.
+      lower +
+      ' .geActivePage > .geButton::before{mask-size:auto;}' +
       lower +
       ' .gePageTab.geActivePage{background-color:var(--frade-frame-selection-bg)!important;color:var(--frade-frame-selection-fg)!important;border-color:var(--frade-frame-selection-indicator)!important;}' +
       lower +
@@ -462,7 +465,7 @@ export function drawioThemeBridge(parentOrigin: string): () => void {
       ' [role="button"]{min-height:44px!important;min-width:44px!important;}' +
       menu +
       ' [role^="menuitem"]{height:44px!important;min-width:44px;}}'
-    style.textContent += upperSelector + '[data-frade-upper-glyph="1"]::before{content:"";position:absolute;width:18px;height:18px;left:calc(50% - 9px);top:calc(50% - 9px);mask-image:var(--frade-upper-icon-image);mask-size:contain;mask-position:center;mask-repeat:no-repeat;background-color:var(--frade-frame-text-primary);pointer-events:none;forced-color-adjust:none;}'
+    style.textContent += upperSelector + '[data-frade-upper-glyph="1"]::before{content:"";position:absolute;width:18px;height:18px;left:calc(50% - 9px);top:calc(50% - 9px);mask-image:var(--frade-upper-icon-image);mask-size:contain;mask-position:center;mask-repeat:no-repeat;background-color:currentColor;pointer-events:none;forced-color-adjust:none;}'
     style.textContent +=
       prefix('[data-frade-upper-control="1"]:focus-visible') + ',' + prefix('[data-frade-upper-menu="1"] [data-frade-upper-row="1"]:focus-visible') + '{outline:2px solid var(--frade-frame-focus-ring)!important;outline-offset:2px;}' +
       prefix('[data-frade-upper-menu="1"]') + '{background-color:var(--frade-frame-surface-panel)!important;color:var(--frade-frame-text-primary)!important;}' +

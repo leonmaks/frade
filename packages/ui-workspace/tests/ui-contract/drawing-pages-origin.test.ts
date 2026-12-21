@@ -376,6 +376,90 @@ it.each([
     createDrawingPagesOriginReader({ ...f.options, manifest: bytes, expectedSha256: sha(bytes) }),
   ).toThrow('ADOPTION_FILE_SCOPE')
 })
+
+describe('Draw.io panel repair historical origin', () => {
+  const project = fileURLToPath(new URL('../../../../', import.meta.url))
+  const recordFile = 'packages/ui-workspace/tests/ui-contract/drawio-windows-panel-adoption.json'
+  const refusalFile = 'packages/ui-workspace/tests/ui-contract/presentation-staging-refusal-adoption.json'
+  const liveFiles = [
+    'apps/desktop/src/main/drawio-theme-bridge.ts',
+    'apps/desktop/tests/e2e/ui-contract-theme.spec.ts',
+  ] as const
+  const withCrlf = (bytes: Buffer) => Buffer.from(bytes.toString('latin1').replaceAll('\n', '\r\n'), 'latin1')
+
+  function panelFixture(file: (typeof liveFiles)[number]) {
+    const root = mkdtempSync(join(tmpdir(), 'frade-draw-pages-origin-'))
+    roots.push(root)
+    const write = (target: string, value: Buffer) => {
+      const path = resolve(root, target)
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, value)
+    }
+    const copy = (target: string) => {
+      const data = readFileSync(resolve(project, target))
+      write(target, data)
+      return data
+    }
+    const owner = locateDrawingPagesOriginOwner(project)
+    const manifest = readFileSync(resolve(project, owner, 'evidence/source-adoption-manifest.json'))
+    const record = JSON.parse(copy(recordFile).toString()) as {
+      entries: { file: string; baselineSha256: string; hunks: { before: string; after: string }[] }[]
+    }
+    const entry = record.entries.find((item) => item.file === file)!
+    const successor = canonicalPublicationBytes(readFileSync(resolve(project, file)))
+    let restored = successor.toString()
+    for (const { before, after } of [...entry.hunks].reverse()) restored = restored.replace(after, before)
+    const predecessor = Buffer.from(restored)
+    expect(sha(predecessor)).toBe(entry.baselineSha256)
+    let original: Buffer
+    if (file === liveFiles[0]) {
+      const originalFile = JSON.parse(manifest.toString()).entries
+        .find((item: { file: string }) => item.file === file).originalFile as string
+      original = copy(owner + originalFile.slice(prefix.length))
+    } else {
+      const refusal = JSON.parse(copy(refusalFile).toString())
+      copy(refusal.authority.file)
+      copy(refusal.previousStaging.file)
+      const entry = refusal.entries.find((item: { file: string }) => item.file === file)
+      original = Buffer.from(entry.predecessor.sourceBase64, 'base64')
+    }
+    const read = createDrawingPagesOriginReader({ root, owner, manifest, expectedSha256: drawingPagesAdoptionManifestSha256 })
+    return { write, read, predecessor, successor, original, record }
+  }
+
+  it.each(liveFiles)('replays the same exact historical source from baseline and successor for %s', (file) => {
+    const f = panelFixture(file)
+    for (const version of [f.predecessor, f.successor]) {
+      for (const bytes of [version, withCrlf(version)]) {
+        f.write(file, bytes)
+        expect(f.read(file, bytes).equals(f.original)).toBe(true)
+      }
+    }
+  })
+
+  it.each(liveFiles)('rejects source drift and a mismatched physical checkout for %s', (file) => {
+    const f = panelFixture(file)
+    const drift = Buffer.concat([f.successor, Buffer.from('// extra edit\n')])
+    f.write(file, drift)
+    expect(() => f.read(file, drift)).toThrow('ADOPTED_SOURCE_HASH')
+    expect(() => f.read(file, f.successor)).toThrow('ADOPTED_SOURCE_HASH')
+    const mixed = Buffer.from(f.successor.toString().replace('\n', '\r\n'))
+    f.write(file, mixed)
+    expect(() => f.read(file, mixed)).toThrow('ADOPTED_SOURCE_HASH')
+  })
+
+  it.each(['wrong predecessor', 'nonunique hunk', 'swapped paths'])('rejects a record with %s', (mutation) => {
+    const file = liveFiles[0]
+    const f = panelFixture(file)
+    const [bridge, test] = f.record.entries
+    if (mutation === 'wrong predecessor') bridge.baselineSha256 = '0'.repeat(64)
+    if (mutation === 'nonunique hunk') bridge.hunks.push(bridge.hunks[0])
+    if (mutation === 'swapped paths') [bridge.file, test.file] = [test.file, bridge.file]
+    f.write(file, f.successor)
+    f.write(recordFile, Buffer.from(JSON.stringify(f.record)))
+    expect(() => f.read(file, f.successor)).toThrow('DRAWIO_PANEL_ORIGIN_MANIFEST')
+  })
+})
 it('admits an individually pinned mixed checkout without accepting any other mixed form', () => {
   const f = fixture(),
     canonical = Buffer.from('one\ntwo\nthree\n'),

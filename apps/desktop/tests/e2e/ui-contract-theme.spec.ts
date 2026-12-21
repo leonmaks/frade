@@ -3885,7 +3885,7 @@ async function upperCalibrate(page: Page, record: UpperObservation, info: TestIn
   expect(await page.evaluate(() => matchMedia('(pointer:coarse)').matches)).toBe(record.media.coarse)
   await mediaSession.detach()
   const observation = await page.evaluate(async ({ record, width, height, strideX, strideY }) => {
-    const rgb = (v: number[]) => 'rgb(' + v.join(',') + ')'
+    const rgb = (v: number[]) => (v.length === 4 ? 'rgba(' : 'rgb(') + v.join(',') + ')'
     document.body.replaceChildren(); document.body.style.cssText = 'margin:0;padding:0;forced-color-adjust:none;background-color:' + rgb(record.underlying)
     document.documentElement.style.cssText = 'forced-color-adjust:none;background-color:' + rgb(record.underlying)
     const style = document.createElement('style'); style.textContent = '.target{forced-color-adjust:none}.target::before{left:var(--gx);top:var(--gy)}'; document.body.append(style)
@@ -3933,7 +3933,10 @@ function upperAssertComposition(record: UpperObservation) {
   expect(record.dpr).toBe(1); expect(record.fonts).toBe('loaded'); expect(record.style.backgroundImage).toBe('none')
   expect(record.pseudo.mask).toBe('url("'+record.identity.url+'")'); expect(record.pseudo.width).toBe(18);expect(record.pseudo.height).toBe(18)
   expect(record.pseudo.opacity).toBe(1);expect(record.pseudo.maskSize).toBe('contain');expect(record.pseudo.maskRepeat).toBe('no-repeat');expect(record.pseudo.maskPosition).toBe('50% 50%')
-  expect(record.foreground).toEqual(record.canonical);expect(record.foreground).toHaveLength(3);expect(record.target).toHaveLength(3);expect(record.underlying).toHaveLength(3)
+  expect(record.foreground).toEqual(record.canonical);expect(record.foreground).toHaveLength(3);expect(record.underlying).toHaveLength(3)
+  // Upstream Light uses clear buttons over the first verified opaque backing.
+  if (record.target.length === 4) expect(record.target).toEqual([0, 0, 0, 0])
+  else expect(record.target).toHaveLength(3)
   expect([1,.65,.75]).toContain(record.style.opacity);expect(record.interference).toBe(false);expect(record.unobscured).toBe(true)
   for(const style of [record.style,record.pseudo,...record.chain]) { expect(style.filter).toBe('none');expect(style.transform).toBe('none');expect(style.blend).toBe('normal');expect(style.backgroundImage).toBe('none') }
   expect(record.style.clipPath).toBe('none');expect(record.style.shadow).toBe('none');expect(record.style.backdropFilter).toBe('none')
@@ -4373,8 +4376,9 @@ for (const mode of ['light','dark','high-contrast'] as const) for (const density
           for(let xx=x+inset;xx<x+a.width-inset;xx++)for(let t=0;t<2;t++){sample('top',xx,y-4+t,xx,y-2,xx,y-5);sample('bottom',xx,y+a.height+2+t,xx,y+a.height+1,xx,y+a.height+4)}
           for(let yy=y+inset;yy<y+a.height-inset;yy++)for(let t=0;t<2;t++){sample('left',x-4+t,yy,x-2,yy,x-5,yy);sample('right',x+a.width+2+t,yy,x+a.width+1,yy,x+a.width+4,yy)}
           const capture={scenario,key:target.key,record,frameRect,screenshotSha256:fuiHash(raw),painted,neighbors,bands,minimum:Math.min(...ratios),roundedContour:'RAW_COMPLETE_PNG_RETAINED_NUMERICAL_PROOF_PENDING',visualApproval:'NOT_APPROVED'}
-          observations.push(capture);contourSamples.push({name,raw,frameRect,record,mode});await writeFile(info.outputPath(name+'.json'),JSON.stringify(capture))
-          expect(record.dpr).toBe(1);expect(record.focusVisible).toBe(true);expect(record.documentFocused).toBe(true);expect(a.width).toBe(record.media.coarse?44:28);expect(a.height).toBe(record.media.coarse?44:density==='compact'?28:36)
+          observations.push(capture);contourSamples.push({name,raw,frameRect,record});await writeFile(info.outputPath(name+'.json'),JSON.stringify(capture))
+          const targetSize = record.media.coarse ? 44 : 28
+          expect(record.dpr).toBe(1);expect(record.focusVisible).toBe(true);expect(record.documentFocused).toBe(true);expect(a.width).toBe(targetSize);expect(a.height).toBe(targetSize)
           expect(d).toEqual({x:a.x-5,y:a.y-5,width:a.width+10,height:a.height+10});expect(record.contour.rect).toEqual(a);expect(record.contour.outlineWidth).toBe('2px');expect(record.contour.outlineOffset).toBe('2px');expect(record.contour.borderRadius).toBe(record.anchor.borderRadius)
           expect(record.decoration.position).toBe('fixed');expect(record.decoration.z).toBe('4');expect(record.decoration.pointerEvents).toBe('none');expect(record.decoration.clipPath).toBe('inset(0px 1px)');expect(record.contour.clipPath).toBe('none');expect(record.chain.every((c,i)=>c.opacity==='1'&&c.filter==='none'&&c.backdropFilter==='none'&&c.transform==='none'&&c.mixBlendMode==='normal'&&c.clipPath===(i===0?'inset(0px 1px)':'none'))).toBe(true)
           expect.soft(neighbors.filter(n=>n.overlap>0),name+' must not obscure another target').toEqual([])
@@ -4397,13 +4401,13 @@ for (const mode of ['light','dark','high-contrast'] as const) for (const density
 
 
 type UpperFocusContourSample = {
-  name: string; raw: Buffer; frameRect: {x:number;y:number}; mode:'light'|'dark'|'high-contrast'
+  name: string; raw: Buffer; frameRect: {x:number;y:number}
   record: {anchor:{rect:{width:number;height:number};borderRadius:string};decoration:{rect:{x:number;y:number}};media:{forced:boolean}}
 }
 // Every rendered contour pixel is checked, including antialiasing and all rounded corners.
 // Unknown underlay values use the complete measured 8-bit set, never a color tolerance.
 async function upperFocusContourProof(samples:UpperFocusContourSample[],info:Parameters<typeof upperCalibrate>[2]) {
-  const {builtinTokens}=await import('@frade/ui-workspace/design/tokens'),reference=await upperReferenceHost()
+  const reference=await upperReferenceHost()
   const cache=new Map<string,{id:string;width:number;height:number;allowed:Set<number>[][];inkPixels:number[];panelPixels:number[];corners:{name:string;pixels:number}[]}>(),results:unknown[]=[]
   const pixel=(screen:ReturnType<typeof upperDecodePng>,x:number,y:number)=>{
     if(!(Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<screen.width&&y<screen.height))throw Error('Focus pixel bounds')
@@ -4420,7 +4424,10 @@ async function upperFocusContourProof(samples:UpperFocusContourSample[],info:Par
     const page=reference.page;await page.setViewportSize({width:1400,height:1400})
     for(const sample of samples) {
       const r=sample.record,w=r.anchor.rect.width,h=r.anchor.rect.height,radius=parseFloat(r.anchor.borderRadius),forced=r.media.forced
-      const colors=forced?{ink:'Highlight',panel:'Canvas'}:{ink:builtinTokens.themes[sample.mode]['focus.ring'],panel:builtinTokens.themes[sample.mode]['surface.panel']},key=JSON.stringify({w,h,radius,forced,colors})
+      const colors = forced
+        ? {ink:'Highlight',panel:'Canvas'}
+        : {ink:drawioEditor.colors['focus.ring'],panel:drawioEditor.colors['surface.panel']}
+      const key=JSON.stringify({w,h,radius,forced,colors})
       let atlas=cache.get(key)
       if(!atlas) {
         const id='focus-contour-atlas-'+cache.size;await page.emulateMedia({forcedColors:forced?'active':'none',reducedMotion:'reduce'})

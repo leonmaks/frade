@@ -240,11 +240,12 @@ const refusalFiles = [
   'packages/ui-workspace/tests/ui-contract/vscode-dark-2026-origin.ts',
 ]
 const variantBThemeSource = '485aa6007ac0a55425b214c3f4b89e92e9c199248a4e2fcbcb8058be149a131e'
+const variantBReadyThemeSource = '5ec0f366afdadf3f2a345d6a530f1b595c5d0df1dae927ab3fa582ed843692ad'
 function recoverThemeSourceBeforeVariantB(file: string, bytes: Buffer, adoptedSha256: string): Buffer {
   if (file !== refusalFiles[1]) return bytes
   let source = bytes.toString()
   const digest = sha(bytes)
-  if (digest === '5ec0f366afdadf3f2a345d6a530f1b595c5d0df1dae927ab3fa582ed843692ad') {
+  if (digest === variantBReadyThemeSource) {
     const selector = `.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')`
     // The existing status-bar backend assertion remains separate from the theme notice.
     const expected = variantBThemeSource
@@ -269,6 +270,57 @@ function recoverThemeSourceBeforeVariantB(file: string, bytes: Buffer, adoptedSh
   demand(sha(predecessor) === adoptedSha256, 'REFUSAL_ORIGIN_PREDECESSOR')
   return predecessor
 }
+
+const drawioPanelSources = [
+  {
+    file: 'apps/desktop/src/main/drawio-theme-bridge.ts',
+    baselineSha256: 'e4df034860bc16b2b9c65cdfcb1c91ebb6f0e9964c860d4f4448281d1aef5707',
+    adoptedCanonicalSha256: '22c1d4fa536b093198fedb0c94aa33886dec5c3e8fa7f3afe09fb75fb5f59ebc',
+  },
+  {
+    file: refusalFiles[1],
+    baselineSha256: variantBReadyThemeSource,
+    adoptedCanonicalSha256: '8ac63d1e4ea5fd31354b1534f1cd4c7bee20aea40b7865c8147363a20c443b55',
+  },
+]
+
+/** Reconstruct only the two exact predecessors admitted for historical replay. */
+function recoverDrawioPanelSource(root: string, file: string, live: Buffer): Buffer {
+  const index = drawioPanelSources.findIndex((source) => source.file === file)
+  if (index < 0) return live
+  const pin = drawioPanelSources[index]
+  const canonical = canonicalPublicationBytes(live)
+  if (sha(canonical) !== pin.adoptedCanonicalSha256) return live
+
+  const checkout = Buffer.from(canonical.toString('latin1').replaceAll('\n', '\r\n'), 'latin1')
+  const sourceError = 'ADOPTED_SOURCE_HASH:' + file
+  demand((live.equals(canonical) || live.equals(checkout)) && safeRead(root, file).equals(live), sourceError)
+  const record = canonicalPublicationBytes(
+    safeRead(root, 'packages/ui-workspace/tests/ui-contract/drawio-windows-panel-adoption.json'),
+  )
+  const recordError = 'DRAWIO_PANEL_ORIGIN_MANIFEST'
+  demand(sha(record) === '9043920910d0546ffcefa152c1d8ce5eb659669669e25657afe2a4ff0c2a2699', recordError)
+  const { version, baseline, entries } = JSON.parse(record.toString()) as {
+    version: number
+    baseline: string
+    entries: ((typeof drawioPanelSources)[number] & { hunks: { before: string; after: string }[] })[]
+  }
+  demand(version === 1 && baseline === '8afd9bcc8ce614f97e0ab3525927e4e5d49acacb' &&
+    entries.length === drawioPanelSources.length && entries.every((entry, i) => {
+      const expected = drawioPanelSources[i]
+      return entry.file === expected.file && entry.baselineSha256 === expected.baselineSha256 &&
+        entry.adoptedCanonicalSha256 === expected.adoptedCanonicalSha256 && entry.hunks.length > 0
+    }), recordError)
+  let restored = canonical.toString()
+  for (const { before, after } of [...entries[index].hunks].reverse()) {
+    demand(!!after && restored.split(after).length === 2, sourceError)
+    restored = restored.replace(after, before)
+  }
+  const predecessor = Buffer.from(restored)
+  demand(sha(predecessor) === pin.baselineSha256, sourceError)
+  return predecessor
+}
+
 function readStagingRefusalOrigin(root: string, file: string, live: Buffer): Buffer | undefined {
   if (!refusalFiles.includes(file)) return
   demand(safeRead(root, file).equals(live), 'ADOPTED_SOURCE_HASH:' + file)
@@ -312,7 +364,12 @@ function readStagingRefusalOrigin(root: string, file: string, live: Buffer): Buf
   const physicalCanonical = canonicalPublicationBytes(live)
   const exactLegacy = sha(live) === entry.predecessor.sha256
   demand(exactLegacy || live.equals(physicalCanonical) || live.equals(Buffer.from(physicalCanonical.toString().replaceAll('\n', '\r\n'))), 'ADOPTED_SOURCE_HASH:' + file)
-  const canonical = recoverThemeSourceBeforeVariantB(file, physicalCanonical, entry.adoptedCanonicalSha256)
+  const historicalLive = recoverDrawioPanelSource(root, file, live)
+  const canonical = recoverThemeSourceBeforeVariantB(
+    file,
+    historicalLive === live ? physicalCanonical : historicalLive,
+    entry.adoptedCanonicalSha256,
+  )
   let restored = canonical.toString()
   if (sha(canonical) !== entry.predecessor.canonicalSha256) {
     demand(sha(canonical) === entry.adoptedCanonicalSha256, 'ADOPTED_SOURCE_HASH:' + file)
@@ -387,16 +444,17 @@ export function createDrawingPagesOriginReader(options: Options) {
     if (!entry) return readStagingOrigin(options.root, file, live) ??
       (refusalFiles.includes(file) ? readStagingRefusalOrigin(options.root, file, live) : undefined) ??
       readBridgeFocusOrigin(options.root, file, live) ?? live
+    const historicalLive = recoverDrawioPanelSource(options.root, file, live)
     const legacy = [entry.adoptedSha256, entry.canonicalSha256, entry.checkoutSha256].includes(
-      sha(live),
+      sha(historicalLive),
     )
-    if (!legacy && !isFocusAdoption(file, live, entry)) {
+    if (!legacy && !isFocusAdoption(file, historicalLive, entry)) {
       demand(file === 'pnpm-lock.yaml' && !!options.publicationInput, 'ADOPTED_SOURCE_HASH:' + file)
       verifyPublicationInput(options.publicationInput, live)
     }
     if (legacy && entry.canonicalSha256)
       demand(
-        sha(canonicalPublicationBytes(live)) === entry.canonicalSha256,
+        sha(canonicalPublicationBytes(historicalLive)) === entry.canonicalSha256,
         'ADOPTED_PUBLICATION_EQUIVALENCE:' + file,
       )
     const original = safeRead(options.root, physicalOwner + entry.originalFile.slice(owner.length))
