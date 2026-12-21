@@ -12,7 +12,7 @@ test('INS-001/004 synthetic KA typed scalar, nested, reference edits; shared gro
   })
   try {
     const page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let n = 0
@@ -126,7 +126,7 @@ test('INS-001/004 synthetic KA typed scalar, nested, reference edits; shared gro
     expect(pid).toBeTruthy()
     await app.evaluate((_e, pid) => process.kill(pid!), pid)
     await expect(page.locator('.root-error')).toContainText('Backend остановлен')
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await expect(description).toHaveValue('Draft survives backend crash')
     await expect(description).toBeDisabled()
     expect(await readFile(source, 'utf8')).not.toContain('Draft survives backend crash')

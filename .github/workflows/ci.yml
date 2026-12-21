@@ -22,6 +22,11 @@ jobs:
 
   draw-chromium-windows:
     runs-on: windows-latest
+    env:
+      # Historic verification reports include paths longer than the Win32 default.
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

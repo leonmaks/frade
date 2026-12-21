@@ -23,7 +23,7 @@ test('KA rejects swapped folders before persistence and repairs a restored metad
   let app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
   try {
     const page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await selectFolders(app, [fixture.destination])
     await page.getByRole('button', { name: 'Открыть KA', exact: true }).click()
     await expect(page.locator('.status-message')).toContainText('Папка данных репозитория:')

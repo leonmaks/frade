@@ -17,7 +17,7 @@ test('KA opens through UI, edits a card, saves original YAML and restores worksp
   try {
     const page = await app.firstWindow()
     page.on('pageerror', (e) => errors.push(e.message))
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0

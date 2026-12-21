@@ -16,7 +16,7 @@ for (const format of ['frade', 'drawio'] as const) {
       const page = await app.firstWindow()
       page.on('pageerror', (e) => errors.push(e.message))
       await page.setViewportSize({ width: 1600, height: 1000 })
-      await expect(page.getByRole('status')).toHaveText('Backend: ready')
+      await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
       await app.evaluate(
         ({ dialog }, paths) => {
           let i = 0

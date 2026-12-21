@@ -112,7 +112,7 @@ test('repository diagram opens in ordinary tabs, edits native XML and saves', as
     page.on('response', (r) => {
       if (r.status() >= 400) console.log('HTTP', r.status(), r.url())
     })
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0
@@ -207,7 +207,7 @@ test('Frade native diagram preserves bindings and responds to repository events 
     const page = await app.firstWindow(),
       errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0
@@ -368,7 +368,7 @@ test('native Draw.io compressed pages, layers, groups and custom cell metadata s
     page.on('request', (r) => {
       if (/^https?:/.test(r.url())) requests.push(r.url())
     })
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0
@@ -460,7 +460,7 @@ test('mixed diagram tabs share Save All, keep live editor state, reorder, discar
   let app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
   try {
     let page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0
@@ -760,7 +760,7 @@ for (const format of ['frade', 'drawio'] as const) {
       let page = await app.firstWindow()
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
-      await expect(page.getByRole('status')).toHaveText('Backend: ready')
+      await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
       await app.evaluate(
         ({ dialog }, paths) => {
           let i = 0
@@ -926,7 +926,7 @@ for (const format of ['frade', 'drawio'] as const) {
       const page = await app.firstWindow(),
         errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
-      await expect(page.getByRole('status')).toHaveText('Backend: ready')
+      await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
       await app.evaluate(
         ({ dialog }, paths) => {
           let i = 0
@@ -1102,7 +1102,7 @@ test('native multipage saves inactive content, isolates modal keys, discards and
   })
   try {
     let page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let i = 0
@@ -1217,7 +1217,7 @@ test('native multipage saves inactive content, isolates modal keys, discards and
     await writeFile(statePath, JSON.stringify(state))
     app = await electron.launch({ args: [resolve('out/main/index.cjs')], env })
     page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await expect(strip().getByRole('tab')).toHaveCount(2)
     await expect(action('Сохранить')).toBeDisabled()
     await expect(

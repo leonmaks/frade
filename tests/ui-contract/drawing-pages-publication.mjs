@@ -27,10 +27,18 @@ export const publicationAddedCases = Object.freeze(caseCatalog.cases.map(item =>
 const additionalKey = item => item.file + '\0' + item.title
 const addedCaseKeys = new Set(publicationAddedCases.map(additionalKey))
 demand(addedCaseKeys.size === 22, 'PUBLICATION_CASE_CATALOG')
-export const publicationPhysical = (profile, file) => {
+export const variantBCiGeneration = 'variant-b-ci'
+function validateGeneration(profile, generation) {
+  demand(
+    generation === undefined || (profile === 'clean' && generation === variantBCiGeneration),
+    'PUBLICATION_GENERATION',
+  )
+}
+export const publicationPhysical = (profile, file, generation) => {
   demand(['clean', 'working'].includes(profile), 'PUBLICATION_PROFILE_NAME')
+  validateGeneration(profile, generation)
   return file.startsWith(evidenceOwner)
-    ? publicationEvidence + '/profiles/' + profile + '/' + file.slice(evidenceOwner.length)
+    ? publicationEvidence + '/profiles/' + (generation ?? profile) + '/' + file.slice(evidenceOwner.length)
     : file
 }
 export function parsePinnedPublicationManifest(raw, expected) {
@@ -132,7 +140,7 @@ export function publicationInvocation(role, plan, control, reportFile) {
     (spec.runner === 'vitest' ? 'vitest/vitest.mjs' : '@playwright/test/cli.js')
   const args = [root + '/' + script, ...spec.args, '--reporter=json']
   if (spec.runner === 'vitest')
-    args.push('--outputFile=' + root + '/' + publicationPhysical(control.profile, reportFile))
+    args.push('--outputFile=' + root + '/' + publicationPhysical(control.profile, reportFile, control.generation))
   return { executable: control.runtime.node.path, args, cwd: root + '/' + spec.cwd }
 }
 export const publicationEnvironmentKeys = [
@@ -161,6 +169,7 @@ export function verifyPublicationControls(manifest, read, legacy) {
     control?.version === 1 && ['clean', 'working'].includes(control.profile),
     'PUBLICATION_CONTROL_SCHEMA',
   )
+  validateGeneration(control.profile, control.generation)
   const root = control.snapshotRoot
   demand(
     typeof root === 'string' &&
@@ -267,22 +276,24 @@ export function readDrawingPagesPublication(root) {
   const legacyRaw = safeBytes(root, legacyPublicationManifest)
   demand(sha256(legacyRaw) === legacyPins[0][1], 'PUBLICATION_LEGACY_PIN')
   const legacy = JSON.parse(legacyRaw)
-  const profiles = ['clean', 'working'].map((name) => {
-    const symbol =
-      name === 'clean'
-        ? 'drawingPagesCleanPublicationManifestSha256'
-        : 'drawingPagesWorkingPublicationManifestSha256'
-    const pins = [...pinText.matchAll(new RegExp(symbol + "\\s*=\\s*'([a-f0-9]{64})'", 'g'))]
+  const pinsFor = (symbol) =>
+    [...pinText.matchAll(new RegExp(symbol + "\\s*=\\s*'([a-f0-9]{64})'", 'g'))]
+  const sources = [
+    { name: 'clean', symbol: 'drawingPagesCleanPublicationManifestSha256' },
+    { name: 'working', symbol: 'drawingPagesWorkingPublicationManifestSha256' },
+  ]
+  const variantSymbol = 'drawingPagesVariantBCiPublicationManifestSha256'
+  if (pinsFor(variantSymbol).length > 0) {
+    sources.push({ name: 'clean', symbol: variantSymbol, generation: variantBCiGeneration })
+  }
+  const profiles = sources.map(({ name, symbol, generation }) => {
+    const pins = pinsFor(symbol)
     demand(pins.length === 1, 'PUBLICATION_PIN')
-    const raw = safeBytes(
-      root,
-      publicationEvidence + '/profiles/' + name + '/source-adoption-manifest.json',
-    )
-    return {
-      name,
-      manifest: parsePinnedPublicationManifest(raw, pins[0][1]),
-      read: (file) => safeBytes(root, publicationPhysical(name, file)),
-    }
+    const physical = (file) => publicationPhysical(name, file, generation)
+    const raw = safeBytes(root, physical(evidenceOwner + 'source-adoption-manifest.json'))
+    const manifest = parsePinnedPublicationManifest(raw, pins[0][1])
+    demand(manifest.publicationControl?.generation === generation, 'PUBLICATION_GENERATION')
+    return { name, generation, manifest, read: (file) => safeBytes(root, physical(file)) }
   })
   const selected = selectPublicationProfile(currentInputFiles(root), profiles)
   demand(

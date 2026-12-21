@@ -60,7 +60,7 @@ test('native drawing retains authored node identity and content while an object 
   })
   try {
     const page = await app.firstWindow()
-    await expect(page.getByRole('status')).toHaveText('Backend: ready')
+    await expect(page.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')
     await app.evaluate(
       ({ dialog }, paths) => {
         let index = 0

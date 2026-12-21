@@ -1,0 +1,5 @@
+# Confined POST-01 result
+
+The shared runner returned FAIL and exit 1 on `255bf17481f71972e56b8a784f714db5e56b1956` with unchanged candidate and packet. Approved request `gpt-6.1-sol / high`. Report SHA-256 `494d04e744e2d21ad74847326a97a8609c20d2e5eee1d54435fa7906f04802a1`. Full immutable raw results remain in Git-common run `2026-12-20T23-41-50-559Z-7c028c8a-0d40-45b2-a37c-f8d0776b9310`.
+
+The review confirmed scope, prior manifest pins, both inverse stages, all 22 exact selectors, Git checkout configuration, diagrams, p95 and focused verification. The packet lacked all 16 input inventories and five raw role reports necessary to verify the complete profile independently. The final evidence-only follow-up adds the actual requested unchanged reports and inventories and provides a standalone audit using only built-in Node modules. The normal root control suite already passed in its own installed environment. Original code, fresh execution bytes and all archive authority bytes remain unchanged.

@@ -47,7 +47,26 @@ it('staging refusal origin composes the exact repair with both immutable histori
   expect(new Set(drawingPagesOriginScope).size).toBe(27)
   for (const entry of f.adoption.entries) {
     const live = f.live(entry)
-    expect(sha(Buffer.from(live))).toBe(entry.adoptedCanonicalSha256)
+    if (entry.file === 'apps/desktop/tests/e2e/ui-contract-theme.spec.ts') {
+      expect(sha(Buffer.from(live))).toBe('5ec0f366afdadf3f2a345d6a530f1b595c5d0df1dae927ab3fa582ed843692ad')
+      let selectorCount = 0
+      const previous = live.replaceAll(`.locator('.wb-statusbar [role="status"]')).toHaveText('Backend: ready')`, (match) => {
+        selectorCount += 1
+        return selectorCount === 1 ? match : ".getByRole('status')).toHaveText('Backend: ready')"
+      })
+      expect(selectorCount).toBe(4)
+      expect(sha(Buffer.from(previous))).toBe('485aa6007ac0a55425b214c3f4b89e92e9c199248a4e2fcbcb8058be149a131e')
+      f.put(entry.file, previous)
+      expect(sha(f.read(entry.file, Buffer.from(previous)))).toBe(f.expected(entry))
+      const predecessor = previous.replaceAll('atlas.systems.orders', 'ecogroup.berezka.systems.berezka')
+        .replaceAll('Портал заказов', 'Маркетплейс')
+      expect(sha(Buffer.from(predecessor))).toBe(entry.adoptedCanonicalSha256)
+      f.put(entry.file, predecessor)
+      expect(sha(f.read(entry.file, Buffer.from(predecessor)))).toBe(f.expected(entry))
+      f.put(entry.file, live)
+    } else {
+      expect(sha(Buffer.from(live))).toBe(entry.adoptedCanonicalSha256)
+    }
     for (const form of [live, live.replaceAll('\n', '\r\n')]) {
       f.put(entry.file, form)
       const restored = f.read(entry.file, Buffer.from(form))
@@ -78,7 +97,10 @@ it('staging refusal origin rejects partial duplicate extra and mixed-form edits'
   for (const entry of f.adoption.entries) {
     const live = f.live(entry), hunk = entry.hunks[0]
     expect(sha(f.read(entry.file, Buffer.from(live)))).toBe(f.expected(entry))
-    for (const changed of [live + '!', live.replace(hunk.after, hunk.before), live + hunk.after, live.replace('\n', '\r\n')]) {
+    const partialSuccessor = entry.file === 'apps/desktop/tests/e2e/ui-contract-theme.spec.ts'
+      ? [live.replace('atlas.systems.orders', 'ecogroup.berezka.systems.berezka')]
+      : []
+    for (const changed of [live + '!', live.replace(hunk.after, hunk.before), live + hunk.after, ...partialSuccessor, live.replace('\n', '\r\n')]) {
       f.put(entry.file, changed)
       expect(() => f.read(entry.file, Buffer.from(changed))).toThrow(/ADOPTED_SOURCE_HASH|REFUSAL_ORIGIN/)
     }
