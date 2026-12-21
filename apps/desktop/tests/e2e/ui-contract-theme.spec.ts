@@ -2773,8 +2773,6 @@ for (const mode of ['light', 'dark', 'high-contrast'] as const)
             })
             await frame.locator('.geDiagramContainer').click({ position: { x: 80, y: 200 } })
             const before = await semantics()
-            await f.page.keyboard.press('F6')
-            await f.page.keyboard.press('End')
             const inspect = () =>
               frame.locator('body').evaluate(() => {
                 const bg = (node: HTMLElement) => {
@@ -2859,43 +2857,7 @@ for (const mode of ['light', 'dark', 'high-contrast'] as const)
                   }),
                 }
               })
-            const checkState = async (state: string, popupLayer = false) => {
-              await frame.locator('body').evaluate(async () => {
-                await new Promise<void>((resolve) =>
-                  requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-                )
-              })
-              const record = await inspect()
-              observations.push({ label: label + '-' + state, ...record })
-              for (const control of record.controls) {
-                if (control.disabled === 'true' || (popupLayer && control.layer === 'lower'))
-                  continue
-                const minimum = record.media.coarse ? 44 : 28
-                if (
-                  control.box.height < minimum ||
-                  control.box.width < (record.media.coarse ? 44 : 24)
-                )
-                  violations.push({ label, state, rule: 'A11Y-004/FDS-DENSITY', control })
-                if (
-                  !control.hit ||
-                  control.clips.length ||
-                  control.box.left < 0 ||
-                  control.box.right > record.viewport.width ||
-                  control.box.top < 0 ||
-                  control.box.bottom > record.viewport.height
-                )
-                  violations.push({ label, state, rule: 'VISIBLE_UNOCCLUDED_TARGET', control })
-                if (uiContrast(control.color, control.background) < 4.5)
-                  violations.push({ label, state, rule: 'A11Y-001_TEXT', control })
-                if (
-                  control.focused &&
-                  (!control.focusVisible ||
-                    parseFloat(control.outlineWidth) < 2 ||
-                    control.mask !== 'none' ||
-                    uiContrast(control.outlineColor, control.adjacentBackground) < 3)
-                )
-                  violations.push({ label, state, rule: 'A11Y-003_FOCUS_CONTRAST_BOUNDS', control })
-              }
+            const checkGlyphPaint = async (state: string, popupLayer = false) => {
               const glyphs = frame.locator(
                 popupLayer
                   ? '[data-frade-lower-menu] td.mxPopupMenuIcon:has(img),[data-frade-lower-menu] td.mxPopupMenuItem>div'
@@ -2967,8 +2929,73 @@ for (const mode of ['light', 'dark', 'high-contrast'] as const)
                 expect(paint.length, 'Original duplicate/remove/rename rows have no icon').toBe(0)
               else expect(paint.length, state + ' actual glyph coverage').toBeGreaterThan(0)
               observations.push({ label: label + '-' + state + '-actual-glyph-paint', paint })
+            }
+            const checkState = async (state: string, popupLayer = false) => {
+              await frame.locator('body').evaluate(async () => {
+                await new Promise<void>((resolve) =>
+                  requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+                )
+              })
+              const record = await inspect()
+              observations.push({ label: label + '-' + state, ...record })
+              for (const control of record.controls) {
+                if (control.disabled === 'true' || (popupLayer && control.layer === 'lower'))
+                  continue
+                const minimum = record.media.coarse ? 44 : 28
+                if (
+                  control.box.height < minimum ||
+                  control.box.width < (record.media.coarse ? 44 : 24)
+                )
+                  violations.push({ label, state, rule: 'A11Y-004/FDS-DENSITY', control })
+                if (
+                  !control.hit ||
+                  control.clips.length ||
+                  control.box.left < 0 ||
+                  control.box.right > record.viewport.width ||
+                  control.box.top < 0 ||
+                  control.box.bottom > record.viewport.height
+                )
+                  violations.push({ label, state, rule: 'VISIBLE_UNOCCLUDED_TARGET', control })
+                if (uiContrast(control.color, control.background) < 4.5)
+                  violations.push({ label, state, rule: 'A11Y-001_TEXT', control })
+                if (
+                  control.focused &&
+                  (!control.focusVisible ||
+                    parseFloat(control.outlineWidth) < 2 ||
+                    control.mask !== 'none' ||
+                    uiContrast(control.outlineColor, control.adjacentBackground) < 3)
+                )
+                  violations.push({ label, state, rule: 'A11Y-003_FOCUS_CONTRAST_BOUNDS', control })
+              }
+              await checkGlyphPaint(state, popupLayer)
               await f.page.screenshot({ path: info.outputPath(label + '-' + state + '.png') })
             }
+            const pageOptions = frame.locator('.geTabContainer .geActivePage > .geButton[role="button"]')
+            const optionsState = () => pageOptions.evaluate((node) => ({
+              hovered: node.matches(':hover'),
+              pressed: node.matches(':active'),
+              keyboardFocused: node.matches(':focus-visible'),
+            }))
+            await expect(pageOptions).toBeVisible()
+            await expect.poll(optionsState).toEqual({ hovered: false, pressed: false, keyboardFocused: false })
+            await checkGlyphPaint('lower-default')
+            await pageOptions.hover()
+            await expect.poll(optionsState).toEqual({ hovered: true, pressed: false, keyboardFocused: false })
+            await checkGlyphPaint('lower-hover')
+            await f.page.mouse.down()
+            try {
+              await expect.poll(optionsState).toMatchObject({ hovered: true, pressed: true })
+              await checkGlyphPaint('lower-pressed')
+              expect((await optionsState()).pressed).toBe(true)
+            } finally {
+              await f.page.mouse.up()
+            }
+            const pointerPopup = frame.locator('[data-frade-lower-menu][role="menu"]')
+            await f.page.keyboard.press('Escape')
+            await expect(pointerPopup).toHaveCount(0)
+            await frame.locator('.geDiagramContainer').click({ position: { x: 80, y: 200 } })
+            await f.page.keyboard.press('F6')
+            await f.page.keyboard.press('End')
             const lower = await inspect()
             observations.push({ label: label + '-lower', ...lower })
             await f.page.screenshot({ path: info.outputPath(label + '-lower-focus.png') })

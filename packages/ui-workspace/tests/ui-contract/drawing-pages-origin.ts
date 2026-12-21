@@ -280,7 +280,7 @@ const drawioPanelSources = [
   {
     file: refusalFiles[1],
     baselineSha256: variantBReadyThemeSource,
-    adoptedCanonicalSha256: '8ac63d1e4ea5fd31354b1534f1cd4c7bee20aea40b7865c8147363a20c443b55',
+    adoptedCanonicalSha256: '096cdd29c27dffcc59c2796c1ad65fac4b9fadc418ad5c4d68aa3d2eecca0ebd',
   },
 ]
 
@@ -299,7 +299,7 @@ function recoverDrawioPanelSource(root: string, file: string, live: Buffer): Buf
     safeRead(root, 'packages/ui-workspace/tests/ui-contract/drawio-windows-panel-adoption.json'),
   )
   const recordError = 'DRAWIO_PANEL_ORIGIN_MANIFEST'
-  demand(sha(record) === '9043920910d0546ffcefa152c1d8ce5eb659669669e25657afe2a4ff0c2a2699', recordError)
+  demand(sha(record) === 'd67a5e0aed19333702143271d62878d19cb73aa340195b18f8708ccf90778bc3', recordError)
   const { version, baseline, entries } = JSON.parse(record.toString()) as {
     version: number
     baseline: string
